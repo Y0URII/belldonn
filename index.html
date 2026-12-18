@@ -286,6 +286,106 @@ function paint(g, color) {
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   return g;
 }
+function paintBy(g, fn) {
+  g = g.index ? g.toNonIndexed() : g;
+  const p = g.attributes.position, n = p.count, a = new Float32Array(n * 3), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { fn(p.getX(i), p.getY(i), p.getZ(i), c); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+const hash2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* Place les UV d'une pièce dans une zone de l'atlas des chalets (512 × 512) */
+function uvTo(g, reg) {
+  const [x0, y0, x1, y1, rot] = reg, uv = g.attributes.uv;
+  let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+  for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); }
+  for (let i = 0; i < uv.count; i++) {
+    let u = (uv.getX(i) - a) / ((b - a) || 1), v = (uv.getY(i) - c) / ((d - c) || 1);
+    if (rot) [u, v] = [v, u];
+    uv.setXY(i, (x0 + 3 + u * (x1 - x0 - 6)) / 512, 1 - (y0 + 3 + (1 - v) * (y1 - y0 - 6)) / 512);
+  }
+  return g;
+}
+function chaletAtlas(aniso) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'), R = mulberry32(7);
+  // Bardage : planches horizontales, veinage et joints
+  g.save(); g.beginPath(); g.rect(0, 0, 256, 256); g.clip();
+  const PH = 256 / 9;
+  for (let i = 0; i < 9; i++) {
+    const y = i * PH, t = 196 + R() * 46 | 0;
+    g.fillStyle = `rgb(${t},${t},${t})`; g.fillRect(0, y, 256, PH);
+    for (let k = 0; k < 16; k++) { g.fillStyle = `rgba(50,30,20,${0.05 + R() * 0.12})`; g.fillRect(0, y + R() * PH, 256, 0.8 + R() * 1.6); }
+    for (let k = 0; k < 2; k++) { const kx = R() * 256, ky = y + 6 + R() * (PH - 12); g.fillStyle = 'rgba(60,35,20,.35)'; g.beginPath(); g.ellipse(kx, ky, 4 + R() * 4, 2.2, 0, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(25,15,8,.6)'; g.fillRect(0, y + PH - 3, 256, 3);
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y, 256, 2);
+  }
+  g.restore();
+  // Pierre : moellons irréguliers et joints de mortier
+  g.save(); g.beginPath(); g.rect(256, 0, 256, 256); g.clip();
+  g.fillStyle = '#c9c5bd'; g.fillRect(256, 0, 256, 256);
+  for (let y = 0; y < 256;) {
+    const h = 24 + R() * 22;
+    for (let x = 256 - R() * 40; x < 512;) {
+      const w = 30 + R() * 48, t = 140 + R() * 90 | 0;
+      g.fillStyle = `rgb(${t},${t - 3},${t - 9})`; g.beginPath(); g.roundRect(x + 3, y + 3, w - 6, h - 6, 9); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 4, y + h - 8, w - 8, 4);
+      x += w;
+    }
+    y += h;
+  }
+  g.restore();
+  // Uni (neige, encadrements) avec un léger grain
+  g.fillStyle = '#f6f6f6'; g.fillRect(0, 256, 256, 256);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.05})`; g.fillRect(R() * 256, 256 + R() * 256, 2, 2); }
+  // Fenêtre : vitrage avec reflet de ciel, cadre et croisillons
+  const gx = 256, gy = 256;
+  const gr = g.createLinearGradient(gx, gy, gx + 256, gy + 256);
+  gr.addColorStop(0, '#5f7fa6'); gr.addColorStop(0.45, '#2c3d52'); gr.addColorStop(1, '#1c2633');
+  g.fillStyle = gr; g.fillRect(gx, gy, 256, 256);
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(gx + 40, gy); g.lineTo(gx + 110, gy); g.lineTo(gx + 20, gy + 256); g.lineTo(gx - 50, gy + 256); g.fill();
+  g.fillStyle = '#ece6da'; g.fillRect(gx, gy, 256, 22); g.fillRect(gx, gy + 234, 256, 22); g.fillRect(gx, gy, 22, 256); g.fillRect(gx + 234, gy, 22, 256);
+  g.fillRect(gx + 122, gy, 12, 256); g.fillRect(gx, gy + 122, 256, 12);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  return t;
+}
+function roadTexture(aniso) {
+  const W = 256, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), R = mulberry32(99);
+  g.fillStyle = '#5b6067'; g.fillRect(0, 0, W, H);
+  // Raccords et taches d'usure, recopiés en haut et en bas pour un motif sans couture
+  for (let i = 0; i < 70; i++) {
+    const x = R() * W, y = R() * H, r = 10 + R() * 44, a = 0.04 + R() * 0.08, light = R() < 0.45;
+    for (const dy of [-H, 0, H]) {
+      const gr = g.createRadialGradient(x, y + dy, 0, x, y + dy, r);
+      gr.addColorStop(0, light ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(x - r, y + dy - r, 2 * r, 2 * r);
+    }
+  }
+  // Bandes de roulement plus lisses et plus sombres
+  for (const p of [0.27, 0.73]) {
+    const gr = g.createLinearGradient((p - 0.11) * W, 0, (p + 0.11) * W, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(10,12,16,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+  // Grain de l'enrobé
+  const img = g.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * 38; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  // Neige poudreuse et sel sur les bas-côtés
+  for (const [a, b] of [[0, 26], [W, W - 26]]) {
+    const gr = g.createLinearGradient(a, 0, b, 0);
+    gr.addColorStop(0, 'rgba(236,241,248,.8)'); gr.addColorStop(1, 'rgba(236,241,248,0)');
+    g.fillStyle = gr; g.fillRect(Math.min(a, b), 0, 26, H);
+  }
+  // Lignes de rive continues, axe discontinu (3 m de trait pour 9 m d'intervalle)
+  g.fillStyle = 'rgba(238,240,243,.9)';
+  g.fillRect(14, 0, 5, H); g.fillRect(W - 19, 0, 5, H); g.fillRect(W / 2 - 2, 0, 4, 96);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso;
+  return t;
+}
 
 /* ---------- construction ---------- */
 async function build() {
@@ -296,6 +396,7 @@ async function build() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
   host.appendChild(renderer.domElement);
+  const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   const scene = new THREE.Scene();
   const HORIZON = new THREE.Color('#c8dbef');
@@ -375,20 +476,41 @@ async function build() {
   }
   await pause(); L.set(56);
 
-  // Sapins
+  // Sapins : épicéas étroits, branches en étages qui retombent, neige posée sur le dessus
   {
-    const needles = new THREE.Color('#1d3829'), needles2 = new THREE.Color('#25452f'), bark = new THREE.Color('#4a3426'), snowC = new THREE.Color('#eef3fa');
-    const parts = [paint(new THREE.CylinderGeometry(0.16, 0.26, 1.8, 6).translate(0, 0.9, 0), bark)];
-    const TIERS = 6;
-    for (let i = 0; i < TIERS; i++) {
-      const k = i / (TIERS - 1), r = 1.95 * (1 - k * 0.8), hh = 2.5 - k * 0.7, y = 1.2 + i * 1.12 + hh / 2;
-      parts.push(paint(new THREE.ConeGeometry(r, hh, 9).translate(0, y, 0), i % 2 ? needles2 : needles));
-      const ch = hh * 0.4;
-      parts.push(paint(new THREE.ConeGeometry(r * 0.52, ch, 9).translate(0, y + hh / 2 - ch / 2 + 0.04, 0), snowC));
+    const dark = new THREE.Color('#14281c'), mid = new THREE.Color('#22402b'), tipC = new THREE.Color('#3b5f41'),
+          bark = new THREE.Color('#4a3426'), snowC = new THREE.Color('#f1f5fb'), snowS = new THREE.Color('#bfcde1');
+    const SEG = 10, TI = 8;
+    // Déforme un cône : pointes de branches qui dépassent et tombent, creux entre elles, profil légèrement creusé
+    const shape = (g, hh, tier, star, droop, sag) => {
+      const p = g.attributes.position;
+      for (let v = 0; v < p.count; v++) {
+        let x = p.getX(v), y = p.getY(v), z = p.getZ(v);
+        if (Math.hypot(x, z) < 1e-4) continue;
+        const t = clamp(0.5 - y / hh, 0, 1);
+        const s = ((Math.round(Math.atan2(z, x) / (Math.PI * 2 / SEG)) % SEG) + SEG) % SEG, tip = s & 1;
+        let f = (tip ? 1 : 1 - star * t) * (1 + (hash2(tier, s) - 0.5) * 0.3);
+        if (t > 0.3 && t < 0.99) f *= sag;
+        p.setXYZ(v, x * f, y - t * t * hh * (tip ? droop : droop * 0.25), z * f);
+      }
+      g.computeVertexNormals();
+    };
+    const parts = [paint(new THREE.CylinderGeometry(0.13, 0.24, 2.2, 6).translate(0, 1.1, 0), bark)];
+    let top = 0;
+    for (let i = 0; i < TI; i++) {
+      const k = i / (TI - 1), r = 0.35 + 2.0 * Math.pow(1 - k, 1.1), hh = 2.3 - k * 0.9, yb = 1.3 + k * 7.8, rot = i * 2.4;
+      const g = new THREE.ConeGeometry(r, hh, SEG, 2); shape(g, hh, i, 0.32, 0.22, 0.9);
+      g.rotateY(rot).translate(0, yb + hh / 2, 0);
+      parts.push(paintBy(g, (x, y, z, c) => { const q = clamp(Math.hypot(x, z) / r, 0, 1); c.copy(dark).lerp(mid, q); if (q > 0.8) c.lerp(tipC, (q - 0.8) * 2.5); }));
+      const sh = hh * 0.55, sr = r * 0.62;
+      const sg = new THREE.ConeGeometry(sr, sh, SEG, 1, true); shape(sg, sh, i, 0.45, 0.02, 1);
+      sg.rotateY(rot).translate(0, yb + hh - sh / 2 + 0.1, 0);
+      parts.push(paintBy(sg, (x, y, z, c) => { c.copy(snowC).lerp(snowS, clamp(Math.hypot(x, z) / sr, 0, 1) * 0.75); }));
+      top = yb + hh;
     }
-    parts.push(paint(new THREE.ConeGeometry(0.14, 1.1, 6).translate(0, 1.2 + TIERS * 1.12 + 0.4, 0), needles));
+    parts.push(paint(new THREE.ConeGeometry(0.12, 1.3, 6).translate(0, top + 0.5, 0), mid));
     const tg = mergeGeometries(parts);
-    const N = Math.round(7000 * Q);
+    const N = Math.round(6200 * Q);
     const trees = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), N);
     const dummy = new THREE.Object3D(), c = new THREE.Color();
     let n = 0;
@@ -401,11 +523,12 @@ async function build() {
       if (slopeAt(x, z, h) > 0.75) continue;
       if (d < 70 && rand() < 0.75) continue;
       dummy.position.set(x, h - 0.4, z);
-      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-      const sc = 1.1 + rand() * 1.9, sw = sc * (0.82 + rand() * 0.22);
+      dummy.rotation.set((rand() - 0.5) * 0.06, rand() * Math.PI * 2, (rand() - 0.5) * 0.06);
+      const sc = 0.95 + rand() * 1.6, sw = sc * (0.8 + rand() * 0.25);
       dummy.scale.set(sw, sc * (1 + rand() * 0.35), sw);
       dummy.updateMatrix(); trees.setMatrixAt(n, dummy.matrix);
-      trees.setColorAt(n, c.setScalar(0.82 + rand() * 0.24));
+      const b = 0.8 + rand() * 0.28;
+      trees.setColorAt(n, c.setRGB(b * (0.93 + rand() * 0.12), b, b * (0.92 + rand() * 0.1)));
       n++;
     }
     trees.count = n; trees.instanceMatrix.needsUpdate = true; if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
@@ -416,72 +539,135 @@ async function build() {
   const amberPts = []; // halos chauds
   const AMBER = new THREE.Color('#ffae55');
 
-  // Route + marquages + lampadaires
+  // Route : enrobé texturé, lignes peintes, congères de déneigement, glissières et lampadaires
   {
     const Zs = 600, Ze = -1120, step = 3, HW = 4;
-    const verts = [], idx = [];
+    const V = [], UV = [], I = [], bP = [], bC = [], bI = [], rP = [], rI = [], posts = [], lamps = [];
+    const cDirty = new THREE.Color('#a9afb8'), cPeak = new THREE.Color('#eef2f8'), cOut = new THREE.Color('#f3f6fb');
+    let dist = 0, px0 = null, pz0 = null, railPrev = false, lampSide = 1;
     for (let z = Zs, k = 0; z >= Ze; z -= step, k++) {
       const x = cx(z), y = height(x, z) + 0.35;
-      const tx = (cx(z - 1) - cx(z + 1)) / 2, tz = -1, tl = Math.hypot(tx, tz);
-      const px = -tz / tl, pz = tx / tl;
-      verts.push(x - px * HW, y, z - pz * HW, x + px * HW, y, z + pz * HW);
-      if (k > 0) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const tx = (cx(z - 1) - cx(z + 1)) / 2, tl = Math.hypot(tx, 1);
+      const px = 1 / tl, pz = tx / tl;
+      if (px0 !== null) dist += Math.hypot(x - px0, z - pz0);
+      px0 = x; pz0 = z;
+      V.push(x - px * HW, y, z - pz * HW, x + px * HW, y, z + pz * HW);
+      UV.push(0, dist / 12, 1, dist / 12);
+      if (k > 0) { const a = (k - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      // Congères laissées par le chasse-neige de chaque côté
+      for (const s of [-1, 1]) {
+        const kx = x + s * px * (HW + 1.1), kz = z + s * pz * (HW + 1.1);
+        const ox = x + s * px * (HW + 3.2), oz = z + s * pz * (HW + 3.2);
+        bP.push(x + s * px * HW, y - 0.02, z + s * pz * HW,
+                kx, Math.max(y, height(kx, kz)) + 0.5 + fbm(kx * 0.08, kz * 0.08, 2) * 0.25, kz,
+                ox, height(ox, oz) - 0.05, oz);
+        bC.push(cDirty.r, cDirty.g, cDirty.b, cPeak.r, cPeak.g, cPeak.b, cOut.r, cOut.g, cOut.b);
+      }
+      if (k > 0) {
+        const b = (k - 1) * 6;
+        for (const o of [0, 3]) { const a = b + o, n = a + 6; bI.push(a, n, a + 1, a + 1, n, n + 1, a + 1, n + 1, a + 2, a + 2, n + 1, n + 2); }
+      }
+      // Glissière de sécurité par tronçons, côté droit
+      const rOn = fbm(z * 0.005 + 4.4, 1.7, 2) > 0.12;
+      if (rOn) {
+        const rx = x + px * (HW + 0.5), rz = z + pz * (HW + 0.5), ri = rP.length / 3;
+        rP.push(rx, y + 0.48, rz, rx, y + 0.8, rz);
+        if (railPrev) rI.push(ri - 2, ri - 1, ri, ri - 1, ri + 1, ri);
+        posts.push(rx + px * 0.14, y, rz + pz * 0.14);
+      }
+      railPrev = rOn;
+      // Lampadaires tous les 33 m, en alternance
+      if (k % 11 === 3) {
+        const s = lampSide; lampSide = -lampSide;
+        const lx = x + s * px * (HW + 2.3), lz = z + s * pz * (HW + 2.3);
+        lamps.push({ x: lx, y: Math.max(height(lx, lz), y - 0.6), z: lz, ry: Math.atan2(s * pz, -s * px) });
+      }
     }
-    const rg = new THREE.BufferGeometry();
-    rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-    const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: '#3b4049', roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    scene.add(road);
+    const road = new THREE.BufferGeometry();
+    road.setAttribute('position', new THREE.Float32BufferAttribute(V, 3));
+    road.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    road.setIndex(I); road.computeVertexNormals();
+    scene.add(new THREE.Mesh(road, new THREE.MeshStandardMaterial({ map: roadTexture(ANISO), roughness: 0.88, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
 
-    const dashGeo = new THREE.PlaneGeometry(0.26, 3).rotateX(-Math.PI / 2);
-    const nD = Math.floor((Zs - Ze) / 9);
-    const dashes = new THREE.InstancedMesh(dashGeo, new THREE.MeshStandardMaterial({ color: '#e9edf3', roughness: 0.6 }), nD);
-    const poleGeo = new THREE.CylinderGeometry(0.1, 0.14, 5.2, 5).translate(0, 2.6, 0);
-    const nP = Math.floor((Zs - Ze) / 34);
-    const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: '#4b525e', roughness: 0.6, metalness: 0.3 }), nP);
+    const banks = new THREE.BufferGeometry();
+    banks.setAttribute('position', new THREE.Float32BufferAttribute(bP, 3));
+    banks.setAttribute('color', new THREE.Float32BufferAttribute(bC, 3));
+    banks.setIndex(bI); banks.computeVertexNormals();
+    scene.add(new THREE.Mesh(banks, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide })));
+
+    const rail = new THREE.BufferGeometry();
+    rail.setAttribute('position', new THREE.Float32BufferAttribute(rP, 3));
+    rail.setIndex(rI); rail.computeVertexNormals();
+    scene.add(new THREE.Mesh(rail, new THREE.MeshStandardMaterial({ color: '#b6bdc7', roughness: 0.35, metalness: 0.7, side: THREE.DoubleSide })));
     const o = new THREE.Object3D();
-    for (let i = 0; i < nD; i++) {
-      const z = Zs - i * 9, x = cx(z);
-      o.position.set(x, height(x, z) + 0.42, z);
-      o.rotation.set(0, Math.atan2(cx(z - 1) - cx(z + 1), -2), 0); o.scale.setScalar(1);
-      o.updateMatrix(); dashes.setMatrixAt(i, o.matrix);
-    }
-    for (let i = 0; i < nP; i++) {
-      const z = Zs - 10 - i * 34, s = i % 2 ? 1 : -1, x = cx(z) + s * 5.6, y = height(x, z);
-      o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.updateMatrix(); poles.setMatrixAt(i, o.matrix);
-      amberPts.push(x, y + 5.3, z, 0.9);
-    }
-    scene.add(dashes, poles);
+    const postM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 1.0, 0.12).translate(0, 0.4, 0), new THREE.MeshStandardMaterial({ color: '#8d949e', roughness: 0.5, metalness: 0.5 }), posts.length / 3);
+    for (let i = 0; i < posts.length / 3; i++) { o.position.set(posts[i * 3], posts[i * 3 + 1], posts[i * 3 + 2]); o.rotation.set(0, 0, 0); o.updateMatrix(); postM.setMatrixAt(i, o.matrix); }
+    scene.add(postM);
+
+    // Lampadaire : socle, mât effilé, crosse courbée, tête plate avec un peu de neige
+    const cPole = new THREE.Color('#5d6470'), cHead = new THREE.Color('#3a4049'), cLens = new THREE.Color('#f2eee2'), cSnow = new THREE.Color('#f1f5fb');
+    const lampGeo = mergeGeometries([
+      paint(new THREE.CylinderGeometry(0.2, 0.27, 0.6, 8).translate(0, 0.3, 0), cHead),
+      paint(new THREE.CylinderGeometry(0.06, 0.1, 6.4, 8).translate(0, 3.2, 0), cPole),
+      paint(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 6.2, 0), new THREE.Vector3(0.05, 6.75, 0), new THREE.Vector3(1.2, 6.72, 0)), 10, 0.055, 6), cPole),
+      paint(new THREE.CylinderGeometry(0.055, 0.055, 1.35, 6).rotateZ(Math.PI / 2).translate(1.85, 6.72, 0), cPole),
+      paint(new THREE.BoxGeometry(0.95, 0.16, 0.38).translate(2.55, 6.68, 0), cHead),
+      paint(new THREE.BoxGeometry(0.75, 0.03, 0.26).translate(2.55, 6.59, 0), cLens),
+      paint(new THREE.BoxGeometry(0.9, 0.07, 0.34).translate(2.55, 6.79, 0), cSnow)
+    ]);
+    const lampM = new THREE.InstancedMesh(lampGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.5 }), lamps.length);
+    lamps.forEach((l, i) => {
+      o.position.set(l.x, l.y, l.z); o.rotation.set(0, l.ry, 0); o.updateMatrix(); lampM.setMatrixAt(i, o.matrix);
+      amberPts.push(l.x + Math.cos(l.ry) * 2.55, l.y + 6.5, l.z - Math.sin(l.ry) * 2.55, 0.9);
+    });
+    scene.add(lampM);
   }
 
-  // Chalets
+  // Chalets savoyards : soubassement en pierre, bardage en planches, volets, balcon à balustres, toit large chargé de neige
   {
-    const stone = new THREE.Color('#8f8c86'), wood = new THREE.Color('#7b5234'), woodDark = new THREE.Color('#4a3020'),
-          roofSnow = new THREE.Color('#f4f7fc'), glass = new THREE.Color('#2a3546'), frame = new THREE.Color('#e7e1d6');
+    const atlas = chaletAtlas(ANISO);
+    const WOOD = [0, 0, 256, 256], WOODV = [0, 0, 256, 256, true], STONE = [256, 0, 512, 256], PLAIN = [0, 256, 256, 512], WIN = [256, 256, 512, 512];
+    const stone = new THREE.Color('#a29d95'), wood = new THREE.Color('#946440'), woodDark = new THREE.Color('#5a3a25'),
+          roofSnow = new THREE.Color('#f4f7fc'), white = new THREE.Color('#ffffff'), shutter = new THREE.Color('#5c6f52');
     const P = [];
-    P.push(paint(new THREE.BoxGeometry(7, 2.2, 8).translate(0, 1.1, 0), stone));          // soubassement en pierre
-    P.push(paint(new THREE.BoxGeometry(7, 2.6, 8).translate(0, 3.5, 0), wood));           // étage en bois
+    const add = (geo, reg, col) => P.push(paint(uvTo(geo, reg), col));
+    add(new THREE.BoxGeometry(7, 2.2, 8).translate(0, 1.1, 0), STONE, stone);           // soubassement
+    add(new THREE.BoxGeometry(7, 2.6, 8).translate(0, 3.5, 0), WOOD, wood);             // étage
     const tri = new THREE.Shape(); tri.moveTo(-3.5, 0); tri.lineTo(3.5, 0); tri.lineTo(0, 1.9); tri.closePath();
-    P.push(paint(new THREE.ExtrudeGeometry(tri, { depth: 8, bevelEnabled: false }).translate(0, 4.8, -4), wood)); // pignon
+    add(new THREE.ShapeGeometry(tri).translate(0, 4.8, 4), WOODV, wood);                // pignons en planches verticales
+    add(new THREE.ShapeGeometry(tri).rotateY(Math.PI).translate(0, 4.8, -4), WOODV, wood);
     const pitch = Math.atan2(1.9, 3.5);
-    for (const s of [1, -1]) {                                                             // toit large, débordant, chargé de neige
-      P.push(paint(new THREE.BoxGeometry(5.3, 0.2, 10.4).rotateZ(-s * pitch).translate(s * 2.3, 5.45, 0), woodDark));
-      P.push(paint(new THREE.BoxGeometry(5.3, 0.5, 10.4).rotateZ(-s * pitch).translate(s * 2.44, 5.76, 0), roofSnow));
+    for (const s of [1, -1]) {                                                           // toit débordant, sous-face en bois, épaisse couche de neige
+      add(new THREE.BoxGeometry(5.4, 0.22, 10.6).rotateZ(-s * pitch).translate(s * 2.32, 5.45, 0), WOOD, woodDark);
+      add(new THREE.BoxGeometry(5.4, 0.55, 10.6).rotateZ(-s * pitch).translate(s * 2.46, 5.78, 0), PLAIN, roofSnow);
     }
-    P.push(paint(new THREE.BoxGeometry(0.8, 1.9, 0.8).translate(1.5, 6.9, -1.6), stone));  // cheminée
-    P.push(paint(new THREE.BoxGeometry(0.9, 0.18, 0.9).translate(1.5, 7.9, -1.6), roofSnow));
-    P.push(paint(new THREE.BoxGeometry(7.6, 0.16, 1.3).translate(0, 2.95, 4.62), woodDark)); // balcon
-    P.push(paint(new THREE.BoxGeometry(7.6, 0.9, 0.12).translate(0, 3.45, 5.22), wood));
-    const win = (w, h, x, y, z, ry) => {
-      P.push(paint(new THREE.PlaneGeometry(w + 0.24, h + 0.24).rotateY(ry).translate(x, y, z), frame));
-      const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(0.015);
-      P.push(paint(new THREE.PlaneGeometry(w, h).rotateY(ry).translate(x + n.x, y, z + n.z), glass));
+    add(new THREE.BoxGeometry(0.8, 1.9, 0.8).translate(1.5, 6.9, -1.6), STONE, stone);  // cheminée
+    add(new THREE.BoxGeometry(1.0, 0.16, 1.0).translate(1.5, 7.9, -1.6), STONE, stone);
+    add(new THREE.BoxGeometry(0.9, 0.22, 0.9).translate(1.5, 8.08, -1.6), PLAIN, roofSnow);
+    add(new THREE.BoxGeometry(7.6, 0.16, 1.3).translate(0, 2.95, 4.62), WOOD, woodDark); // balcon
+    add(new THREE.BoxGeometry(7.6, 0.1, 1.1).translate(0, 3.08, 4.62), PLAIN, roofSnow);
+    for (let bx = -3.62; bx <= 3.63; bx += 0.362) add(new THREE.BoxGeometry(0.15, 0.9, 0.05).translate(bx, 3.48, 5.22), WOODV, wood);
+    add(new THREE.BoxGeometry(7.6, 0.12, 0.16).translate(0, 3.96, 5.22), WOOD, woodDark);
+    const win = (w, h, x, y, z, ry, shutters) => {
+      const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), t = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
+      add(new THREE.PlaneGeometry(w + 0.3, h + 0.3).rotateY(ry).translate(x + n.x * 0.02, y, z + n.z * 0.02), WIN, white);
+      if (!shutters) return;
+      const sw = w * 0.55;
+      for (const side of [-1, 1]) {
+        const o = w / 2 + 0.17 + sw / 2;
+        add(new THREE.BoxGeometry(sw, h + 0.3, 0.06).rotateY(ry).translate(x + t.x * o * side + n.x * 0.05, y, z + t.z * o * side + n.z * 0.05), WOODV, shutter);
+      }
     };
-    for (const x of [-1.7, 1.7]) { win(1.1, 1.3, x, 3.7, 4.02, 0); win(1.1, 1.3, x, 3.7, -4.02, Math.PI); }
-    for (const z of [-1.8, 1.8]) { win(1.1, 1.3, 3.52, 3.7, z, Math.PI / 2); win(1.1, 1.3, -3.52, 3.7, z, -Math.PI / 2); win(0.8, 0.8, 3.52, 1.2, z, Math.PI / 2); win(0.8, 0.8, -3.52, 1.2, z, -Math.PI / 2); }
-    P.push(paint(new THREE.PlaneGeometry(1.2, 1.9).translate(0, 0.95, 4.02), woodDark));    // porte
+    for (const x of [-1.7, 1.7]) { win(1.1, 1.3, x, 3.7, 4.0, 0, true); win(1.1, 1.3, x, 3.7, -4.0, Math.PI, true); }
+    for (const z of [-1.8, 1.8]) {
+      win(1.1, 1.3, 3.5, 3.7, z, Math.PI / 2, true); win(1.1, 1.3, -3.5, 3.7, z, -Math.PI / 2, true);
+      win(0.8, 0.8, 3.5, 1.2, z, Math.PI / 2, false); win(0.8, 0.8, -3.5, 1.2, z, -Math.PI / 2, false);
+    }
+    add(new THREE.PlaneGeometry(1.2, 1.9).translate(0, 0.95, 4.02), WOODV, woodDark);  // porte
+    add(new THREE.BoxGeometry(2.2, 1.1, 0.7).translate(-2.3, 0.55, 4.4), WOOD, woodDark); // tas de bois sous le balcon
     const chaletGeo = mergeGeometries(P);
     const N = Math.round(56 * (isMobile ? 0.7 : 1));
-    const mChalet = new THREE.InstancedMesh(chaletGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), N);
+    const mChalet = new THREE.InstancedMesh(chaletGeo, new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas, roughness: 0.85, side: THREE.DoubleSide }), N);
     const o = new THREE.Object3D(), c = new THREE.Color();
     let n = 0;
     for (let tries = 0; tries < 2000 && n < N; tries++) {
