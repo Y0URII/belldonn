@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belldonn — Applications mobiles &amp; sites web</title>
+<meta name="description" content="Belldonn conçoit et développe des applications mobiles (iOS, Android) et des sites web sur mesure, depuis les Alpes françaises.">
+<meta name="theme-color" content="#050b1c">
+<meta property="og:title" content="Belldonn — Applications mobiles & sites web">
+<meta property="og:description" content="Des idées qui prennent de la hauteur. Studio numérique dans les Alpes françaises.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|jetbrains-mono:400,500&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script>document.documentElement.classList.add('js');</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<!-- Écran de chargement -->
+<div id="loader" aria-hidden="true">
+  <svg class="logo" viewBox="0 0 274 188" aria-hidden="true"><path fill="#fff" d="M60.7 0.0L222.7 0.2L228.7 0.8L236.7 2.8L243.7 5.7L248.7 8.7L253.7 12.9L259.1 19.0L263.2 27.0L264.9 34.0L265.2 39.0L265.0 44.0L263.2 51.0L259.9 58.0L257.1 62.0L252.7 66.9L247.7 71.2L242.7 74.3L233.7 78.3L221.7 81.0L220.5 82.0L232.7 83.8L238.7 85.7L245.7 88.9L255.7 95.7L261.9 102.0L268.0 111.0L271.0 118.0L272.9 125.0L273.6 137.0L272.0 148.0L267.1 160.0L263.1 166.0L255.4 174.0L249.7 178.3L242.7 182.1L233.7 185.3L226.7 186.5L113.7 187.5L0.7 187.5L0.0 187.0L0.9 186.0L12.7 174.7L29.7 159.7L52.7 140.7L79.7 120.8L103.7 104.7L129.7 88.9L157.7 72.9L230.4 34.0L228.7 33.8L212.7 39.2L52.7 87.3L11.7 98.6L11.4 98.0L20.5 79.0Z"/></svg>
+  <div class="name">BELLDONN</div>
+  <div class="lbl">Prise d'altitude</div>
+  <div class="bar"><div class="fill"></div></div>
+  <div class="pct">0%</div>
+</div>
+
+<!-- Fonds : illustration statique (secours) + scène 3D -->
+<div class="static-bg" aria-hidden="true"><img src="assets/mountains.svg?v=2" alt=""></div>
+<div id="scene" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Belldonn — accueil">
+    <svg class="logo" viewBox="0 0 274 188" aria-hidden="true"><path fill="#fff" d="M60.7 0.0L222.7 0.2L228.7 0.8L236.7 2.8L243.7 5.7L248.7 8.7L253.7 12.9L259.1 19.0L263.2 27.0L264.9 34.0L265.2 39.0L265.0 44.0L263.2 51.0L259.9 58.0L257.1 62.0L252.7 66.9L247.7 71.2L242.7 74.3L233.7 78.3L221.7 81.0L220.5 82.0L232.7 83.8L238.7 85.7L245.7 88.9L255.7 95.7L261.9 102.0L268.0 111.0L271.0 118.0L272.9 125.0L273.6 137.0L272.0 148.0L267.1 160.0L263.1 166.0L255.4 174.0L249.7 178.3L242.7 182.1L233.7 185.3L226.7 186.5L113.7 187.5L0.7 187.5L0.0 187.0L0.9 186.0L12.7 174.7L29.7 159.7L52.7 140.7L79.7 120.8L103.7 104.7L129.7 88.9L157.7 72.9L230.4 34.0L228.7 33.8L212.7 39.2L52.7 87.3L11.7 98.6L11.4 98.0L20.5 79.0Z"/></svg>
+    <span><b>BELLDONN</b><small>Studio numérique · Alpes</small></span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <a href="#activite">Activité</a>
+    <a href="projets.html">Projets</a>
+    <a class="keep" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="scrollhint" aria-hidden="true">Défiler pour monter ↓</div>
+
+<main id="top">
+
+  <!-- 00 — Arrivée -->
+  <section class="panel first" aria-labelledby="t0">
+    <div class="wrap">
+      <p class="kicker reveal">1 050 m · Arrivée</p>
+      <h1 id="t0" class="reveal d1">Des applications et des sites qui prennent de la <span class="hl">hauteur</span></h1>
+      <p class="lead reveal d2">Belldonn conçoit et développe des applications mobiles et des sites web. Des produits clairs, rapides et solides — pensés pour durer, comme un refuge bien construit.</p>
+      <dl class="stats reveal d3">
+        <div><dt>Altitude</dt><dd id="alt">1 050 m</dd></div>
+        <div><dt>Heure locale</dt><dd id="clock">--:--</dd></div>
+        <div><dt>Conditions</dt><dd>Neige fraîche</dd></div>
+      </dl>
+      <div class="btns reveal d3">
+        <a class="btn" href="projets.html">Liste des projets</a>
+        <a class="btn ghost" href="#activite">Découvrir</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 — Activité -->
+  <section class="panel right" id="activite" aria-labelledby="t1">
+    <div class="wrap">
+      <p class="kicker">2 100 m · L'activité</p>
+      <h2 id="t1">On trace la voie</h2>
+      <p class="lead">Du premier croquis à la mise en ligne, Belldonn accompagne entreprises, indépendants et associations dans la création de leurs outils numériques. Un interlocuteur unique, une approche artisanale et des technologies modernes.</p>
+      <dl class="stats">
+        <div><dt>Plateformes</dt><dd>iOS · Android · Web</dd></div>
+        <div><dt>Approche</dt><dd>Sur mesure</dd></div>
+        <div><dt>Interlocuteur</dt><dd>Unique</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 04 — Contact -->
+  <section class="panel last" id="contact" aria-labelledby="t4">
+    <div class="wrap">
+      <p class="kicker">3 650 m · Contact</p>
+      <h2 id="t4">Parlons de votre prochain sommet</h2>
+      <p class="lead">Un projet d'application ou de site ? Une idée encore floue ? Écrivez-nous, on en parle.</p>
+      <a class="mail" href="mailto:dmolimard@gmail.com?subject=Nouveau%20projet">dmolimard@gmail.com</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© <span id="year">2026</span> Belldonn</span>
+  <nav aria-label="Informations légales">
+    <a href="projets.html">Projets</a>
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="confidentialite.html">Politique de confidentialité</a>
+    <a href="mailto:dmolimard@gmail.com">Contact</a>
+  </nav>
+</footer>
+
+<script>
+(function () {
+  var body = document.body;
+  var pct = document.querySelector('#loader .pct');
+  var fill = document.querySelector('#loader .fill');
+  var shown = 0, target = 12, finished = false;
+
+  // Interface utilisée par la scène 3D pour signaler son avancement.
+  window.BelldonnLoader = {
+    set: function (v) { target = Math.max(target, v); },
+    done: function () {
+      target = 100; finished = true;
+      body.classList.remove('no-webgl');
+      setTimeout(function () { body.classList.add('is-loaded'); }, 450);
+    },
+    fail: function () { finished = true; body.classList.add('no-webgl', 'is-loaded'); }
+  };
+  (function step() {
+    if (body.classList.contains('is-loaded') && shown >= 99) return;
+    shown += (target - shown) * 0.08 + (shown < target ? 0.15 : 0);
+    shown = Math.min(shown, target);
+    pct.textContent = Math.round(shown) + '%';
+    fill.style.transform = 'scaleX(' + (shown / 100) + ')';
+    requestAnimationFrame(step);
+  })();
+  // Filet de sécurité : si la 3D ne charge pas, on affiche l'illustration statique.
+  setTimeout(function () { if (!finished) window.BelldonnLoader.fail(); }, 15000);
+
+  // Progression du défilement, altitude affichée
+  var alt = document.getElementById('alt');
+  var root = document.documentElement;
+  function onScroll() {
+    var max = root.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    root.style.setProperty('--p', p.toFixed(4));
+    body.classList.toggle('scrolled', scrollY > 40);
+    var m = Math.round((1050 + p * 2600) / 10) * 10;
+    alt.textContent = m.toLocaleString('fr-FR') + ' m';
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  // Heure locale (Alpes)
+  var clock = document.getElementById('clock');
+  var fmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  function tick() { clock.textContent = fmt.format(new Date()); }
+  tick(); setInterval(tick, 15000);
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Apparitions au défilement
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    els.forEach(function (el) { io.observe(el); });
+  } else {
+    els.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+
+<!-- ==========================================================
+     Scène 3D : une vallée alpine de nuit, survolée au défilement
+     ========================================================== -->
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const L = window.BelldonnLoader;
+const isMobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q = isMobile ? 0.55 : 1;
+const pause = () => new Promise(r => setTimeout(r, 0));
+
+/* ---------- utilitaires ---------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rand = mulberry32(20261217);
+
+/* ---------- bruit simplex 2D ---------- */
+const perm = new Uint8Array(512);
+{ const p = new Uint8Array(256); for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+const G = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+function simplex(xin, yin) {
+  const s = (xin + yin) * F2, i = Math.floor(xin + s), j = Math.floor(yin + s);
+  const t = (i + j) * G2, x0 = xin - (i - t), y0 = yin - (j - t);
+  const i1 = x0 > y0 ? 1 : 0, j1 = x0 > y0 ? 0 : 1;
+  const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+  const ii = i & 255, jj = j & 255; let n = 0, tt, g;
+  tt = 0.5 - x0 * x0 - y0 * y0; if (tt > 0) { g = G[perm[ii + perm[jj]] & 7]; tt *= tt; n += tt * tt * (g[0] * x0 + g[1] * y0); }
+  tt = 0.5 - x1 * x1 - y1 * y1; if (tt > 0) { g = G[perm[ii + i1 + perm[jj + j1]] & 7]; tt *= tt; n += tt * tt * (g[0] * x1 + g[1] * y1); }
+  tt = 0.5 - x2 * x2 - y2 * y2; if (tt > 0) { g = G[perm[ii + 1 + perm[jj + 1]] & 7]; tt *= tt; n += tt * tt * (g[0] * x2 + g[1] * y2); }
+  return 70 * n;
+}
+function fbm(x, z, oct) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += simplex(x * f, z * f) * a; n += a; a *= 0.5; f *= 2.02; } return s / n; }
+function ridged(x, z, oct) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { let v = 1 - Math.abs(simplex(x * f, z * f)); v *= v; s += v * a; n += a; a *= 0.5; f *= 2.03; } return s / n; }
+
+/* ---------- relief : une vallée sinueuse qui monte vers un grand sommet ---------- */
+const cx = z => 34 * Math.sin(z * 0.0037) + 16 * Math.sin(z * 0.0101 + 1.3);
+const floorY = z => Math.max(0, -z - 250) * 0.09;
+const PEAK = { x: cx(-1520) + 20, z: -1520 };
+function height(x, z) {
+  const d = Math.abs(x - cx(z));
+  // Versants larges et progressifs (profil glaciaire en U), crêtes déformées pour éviter les formes régulières
+  const w = smooth(20, 430, d);
+  const wx = x + fbm(x * 0.0021 + 11, z * 0.0021, 2) * 140;
+  const wz = z + fbm(x * 0.0021, z * 0.0021 - 9, 2) * 140;
+  const r = ridged(wx * 0.0024 + 3.1, wz * 0.0024 - 7.7, 5);
+  const f = fbm(wx * 0.0036, wz * 0.0036, 5) * 0.5 + 0.5;
+  const m = 0.45 * r + 0.55 * f;
+  let h = floorY(z) + Math.pow(w, 1.5) * (35 + 250 * m)
+        + fbm(x * 0.012, z * 0.012, 3) * 7 * smooth(10, 60, d)
+        + w * fbm(x * 0.02, z * 0.02, 3) * 9;
+  // Le grand sommet : un massif à larges épaules plutôt qu'une aiguille
+  const dx = x - PEAK.x, dz = z - PEAK.z;
+  const pd = Math.sqrt(dx * dx + dz * dz);
+  h += 540 * Math.exp(-Math.pow(pd / 290, 1.35)) * (0.82 + 0.3 * r);
+  return h;
+}
+const slopeAt = (x, z, h0) => Math.hypot(height(x + 2, z) - h0, height(x, z + 2) - h0) / 2;
+
+/* ---------- textures générées ---------- */
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.7)');
+  gr.addColorStop(0.45, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function moonTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(250,252,255,1)'); gr.addColorStop(0.11, 'rgba(240,245,255,1)');
+  gr.addColorStop(0.13, 'rgba(170,195,255,.45)'); gr.addColorStop(0.4, 'rgba(110,140,230,.12)');
+  gr.addColorStop(1, 'rgba(80,110,200,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const LOGO_D = document.querySelector('.brand .logo path').getAttribute('d');
+function signMaterial(title, sub, color, withLogo = false) {
+  const W = 1024, H = sub ? 300 : 240;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const r = 26;
+  g.beginPath(); g.roundRect(14, 14, W - 28, H - 28, r);
+  g.fillStyle = 'rgba(5,10,26,0.78)'; g.fill();
+  g.shadowColor = color; g.shadowBlur = 26; g.lineWidth = 7; g.strokeStyle = color; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if ('letterSpacing' in g) g.letterSpacing = '14px';
+  g.font = `700 ${withLogo ? 104 : sub ? 128 : 136}px "Space Grotesk", system-ui, sans-serif`;
+  g.shadowBlur = 34; g.fillStyle = '#f2fdff';
+  let cxText = W / 2;
+  if (withLogo) {
+    const lh = H * 0.5, s = lh / 188, lw = 274 * s;
+    const tw = g.measureText(title).width, gap = 34, total = lw + gap + tw;
+    const x0 = (W - total) / 2;
+    g.save(); g.translate(x0, H * 0.42 - lh / 2); g.scale(s, s);
+    g.fill(new Path2D(LOGO_D)); g.restore();
+    cxText = x0 + lw + gap + tw / 2;
+  }
+  g.fillText(title, cxText + 7, sub ? H * 0.42 : H / 2);
+  if (sub) {
+    if ('letterSpacing' in g) g.letterSpacing = '10px';
+    g.font = `500 40px "JetBrains Mono", ui-monospace, monospace`;
+    g.shadowBlur = 12; g.fillStyle = color;
+    g.fillText(sub, W / 2 + 5, H * 0.8);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, toneMapped: false });
+  m.color.setScalar(1.5);
+  return { mat: m, aspect: W / H };
+}
+
+/* ---------- géométries peintes (couleur par sommet) ---------- */
+function paint(g, color) {
+  g = g.index ? g.toNonIndexed() : g;
+  const n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+
+/* ---------- construction ---------- */
+async function build() {
+  const host = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.25 : 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const HORIZON = new THREE.Color('#c8dbef');
+  scene.fog = new THREE.FogExp2(HORIZON, 0.00105);
+  const camera = new THREE.PerspectiveCamera(isMobile ? 70 : 60, innerWidth / innerHeight, 0.5, 6000);
+  L.set(18);
+
+  // Lumières : plein soleil d'hiver
+  scene.add(new THREE.HemisphereLight(0xbcd6ff, 0x5e6878, 1.25));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
+  sun.position.set(0.55, 0.62, 0.55).multiplyScalar(1000);
+  scene.add(sun);
+
+  // Ciel
+  const moonDir = new THREE.Vector3(0.55, 0.62, 0.55).normalize();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#1c58bd') }, mid: { value: new THREE.Color('#5a93df') }, horizon: { value: HORIZON }, moonDir: { value: moonDir } },
+    vertexShader: `varying vec3 vDir; void main(){ vec4 wp = modelMatrix*vec4(position,1.); vDir = wp.xyz - cameraPosition; gl_Position = projectionMatrix*viewMatrix*wp; }`,
+    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 moonDir; varying vec3 vDir;
+      void main(){ vec3 d = normalize(vDir); float h = d.y;
+        vec3 col = mix(horizon, mid, smoothstep(-0.02, 0.2, h));
+        col = mix(col, top, smoothstep(0.2, 0.75, h));
+        float m = max(dot(d, moonDir), 0.0);
+        col += vec3(1.0,0.95,0.85) * pow(m, 8.0) * 0.25;
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
+  sky.renderOrder = -2; scene.add(sky);
+
+  const glowTex = glowTexture();
+  // Étoiles
+  {
+    const N = Math.round(2200 * Q), pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const th = rand() * Math.PI * 2, y = 0.04 + Math.pow(rand(), 0.8) * 0.96, rr = Math.sqrt(1 - y * y);
+      pos.set([Math.cos(th) * rr * 2600, y * 2600, Math.sin(th) * rr * 2600], i * 3);
+      const b = 0.35 + rand() * 0.65; col.set([b * 0.9, b * 0.95, b], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    var stars = new THREE.Points(g, new THREE.PointsMaterial({ size: isMobile ? 2.2 : 2.6, sizeAttenuation: false, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    stars.renderOrder = -1; stars.visible = false; scene.add(stars);
+  }
+  // Lune
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTexture(), fog: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, toneMapped: false }));
+  moon.scale.setScalar(900); moon.renderOrder = -1; moon.visible = false; scene.add(moon);
+  await pause(); L.set(26);
+
+  // Terrain
+  {
+    const SX = Math.round(270 * Q), SZ = Math.round(400 * Q);
+    const geo = new THREE.PlaneGeometry(1600, 2400, SX, SZ);
+    geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -600);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)));
+    await pause(); L.set(44);
+    geo.computeVertexNormals();
+    const nor = geo.attributes.normal, colors = new Float32Array(pos.count * 3);
+    const cSnow = new THREE.Color('#f3f6fb'), cSnowShade = new THREE.Color('#aebdd6'), cRock = new THREE.Color('#4a4f58'),
+          cRock2 = new THREE.Color('#71757d'), cForest = new THREE.Color('#9aa6ad'), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ny = nor.getY(i);
+      const hr = y - floorY(z), nz = fbm(x * 0.05, z * 0.05, 2);
+      const sl = 80 + fbm(x * 0.01, z * 0.01, 2) * 30;
+      const lim = 0.8 - (hr > sl ? 0.22 : 0) + nz * 0.07;
+      if (ny > lim) c.copy(cSnow).lerp(cSnowShade, clamp((0.97 - ny) * 3 + nz * 0.4, 0, 1));
+      else if (ny > lim - 0.12 && hr < sl) c.copy(cForest);
+      else c.copy(cRock).lerp(cRock2, (nz + 1) / 2);
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: 1, metalness: 0 })));
+  }
+  await pause(); L.set(56);
+
+  // Sapins
+  {
+    const needles = new THREE.Color('#1d3829'), needles2 = new THREE.Color('#25452f'), bark = new THREE.Color('#4a3426'), snowC = new THREE.Color('#eef3fa');
+    const parts = [paint(new THREE.CylinderGeometry(0.16, 0.26, 1.8, 6).translate(0, 0.9, 0), bark)];
+    const TIERS = 6;
+    for (let i = 0; i < TIERS; i++) {
+      const k = i / (TIERS - 1), r = 1.95 * (1 - k * 0.8), hh = 2.5 - k * 0.7, y = 1.2 + i * 1.12 + hh / 2;
+      parts.push(paint(new THREE.ConeGeometry(r, hh, 9).translate(0, y, 0), i % 2 ? needles2 : needles));
+      const ch = hh * 0.4;
+      parts.push(paint(new THREE.ConeGeometry(r * 0.52, ch, 9).translate(0, y + hh / 2 - ch / 2 + 0.04, 0), snowC));
+    }
+    parts.push(paint(new THREE.ConeGeometry(0.14, 1.1, 6).translate(0, 1.2 + TIERS * 1.12 + 0.4, 0), needles));
+    const tg = mergeGeometries(parts);
+    const N = Math.round(7000 * Q);
+    const trees = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), N);
+    const dummy = new THREE.Object3D(), c = new THREE.Color();
+    let n = 0;
+    for (let tries = 0; tries < N * 14 && n < N; tries++) {
+      const z = 560 - rand() * 2150;
+      const side = rand() < 0.5 ? -1 : 1, d = 24 + Math.pow(rand(), 1.2) * 420;
+      const x = cx(z) + side * d;
+      const h = height(x, z), hr = h - floorY(z);
+      if (hr > 70 + fbm(x * 0.01, z * 0.01, 2) * 30) continue;
+      if (slopeAt(x, z, h) > 0.75) continue;
+      if (d < 70 && rand() < 0.75) continue;
+      dummy.position.set(x, h - 0.4, z);
+      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+      const sc = 1.1 + rand() * 1.9, sw = sc * (0.82 + rand() * 0.22);
+      dummy.scale.set(sw, sc * (1 + rand() * 0.35), sw);
+      dummy.updateMatrix(); trees.setMatrixAt(n, dummy.matrix);
+      trees.setColorAt(n, c.setScalar(0.82 + rand() * 0.24));
+      n++;
+    }
+    trees.count = n; trees.instanceMatrix.needsUpdate = true; if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
+    scene.add(trees);
+  }
+  await pause(); L.set(68);
+
+  const amberPts = []; // halos chauds
+  const AMBER = new THREE.Color('#ffae55');
+
+  // Route + marquages + lampadaires
+  {
+    const Zs = 600, Ze = -1120, step = 3, HW = 4;
+    const verts = [], idx = [];
+    for (let z = Zs, k = 0; z >= Ze; z -= step, k++) {
+      const x = cx(z), y = height(x, z) + 0.35;
+      const tx = (cx(z - 1) - cx(z + 1)) / 2, tz = -1, tl = Math.hypot(tx, tz);
+      const px = -tz / tl, pz = tx / tl;
+      verts.push(x - px * HW, y, z - pz * HW, x + px * HW, y, z + pz * HW);
+      if (k > 0) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); rg.setIndex(idx); rg.computeVertexNormals();
+    const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: '#3b4049', roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    scene.add(road);
+
+    const dashGeo = new THREE.PlaneGeometry(0.26, 3).rotateX(-Math.PI / 2);
+    const nD = Math.floor((Zs - Ze) / 9);
+    const dashes = new THREE.InstancedMesh(dashGeo, new THREE.MeshStandardMaterial({ color: '#e9edf3', roughness: 0.6 }), nD);
+    const poleGeo = new THREE.CylinderGeometry(0.1, 0.14, 5.2, 5).translate(0, 2.6, 0);
+    const nP = Math.floor((Zs - Ze) / 34);
+    const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: '#4b525e', roughness: 0.6, metalness: 0.3 }), nP);
+    const o = new THREE.Object3D();
+    for (let i = 0; i < nD; i++) {
+      const z = Zs - i * 9, x = cx(z);
+      o.position.set(x, height(x, z) + 0.42, z);
+      o.rotation.set(0, Math.atan2(cx(z - 1) - cx(z + 1), -2), 0); o.scale.setScalar(1);
+      o.updateMatrix(); dashes.setMatrixAt(i, o.matrix);
+    }
+    for (let i = 0; i < nP; i++) {
+      const z = Zs - 10 - i * 34, s = i % 2 ? 1 : -1, x = cx(z) + s * 5.6, y = height(x, z);
+      o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.updateMatrix(); poles.setMatrixAt(i, o.matrix);
+      amberPts.push(x, y + 5.3, z, 0.9);
+    }
+    scene.add(dashes, poles);
+  }
+
+  // Chalets
+  {
+    const stone = new THREE.Color('#8f8c86'), wood = new THREE.Color('#7b5234'), woodDark = new THREE.Color('#4a3020'),
+          roofSnow = new THREE.Color('#f4f7fc'), glass = new THREE.Color('#2a3546'), frame = new THREE.Color('#e7e1d6');
+    const P = [];
+    P.push(paint(new THREE.BoxGeometry(7, 2.2, 8).translate(0, 1.1, 0), stone));          // soubassement en pierre
+    P.push(paint(new THREE.BoxGeometry(7, 2.6, 8).translate(0, 3.5, 0), wood));           // étage en bois
+    const tri = new THREE.Shape(); tri.moveTo(-3.5, 0); tri.lineTo(3.5, 0); tri.lineTo(0, 1.9); tri.closePath();
+    P.push(paint(new THREE.ExtrudeGeometry(tri, { depth: 8, bevelEnabled: false }).translate(0, 4.8, -4), wood)); // pignon
+    const pitch = Math.atan2(1.9, 3.5);
+    for (const s of [1, -1]) {                                                             // toit large, débordant, chargé de neige
+      P.push(paint(new THREE.BoxGeometry(5.3, 0.2, 10.4).rotateZ(-s * pitch).translate(s * 2.3, 5.45, 0), woodDark));
+      P.push(paint(new THREE.BoxGeometry(5.3, 0.5, 10.4).rotateZ(-s * pitch).translate(s * 2.44, 5.76, 0), roofSnow));
+    }
+    P.push(paint(new THREE.BoxGeometry(0.8, 1.9, 0.8).translate(1.5, 6.9, -1.6), stone));  // cheminée
+    P.push(paint(new THREE.BoxGeometry(0.9, 0.18, 0.9).translate(1.5, 7.9, -1.6), roofSnow));
+    P.push(paint(new THREE.BoxGeometry(7.6, 0.16, 1.3).translate(0, 2.95, 4.62), woodDark)); // balcon
+    P.push(paint(new THREE.BoxGeometry(7.6, 0.9, 0.12).translate(0, 3.45, 5.22), wood));
+    const win = (w, h, x, y, z, ry) => {
+      P.push(paint(new THREE.PlaneGeometry(w + 0.24, h + 0.24).rotateY(ry).translate(x, y, z), frame));
+      const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(0.015);
+      P.push(paint(new THREE.PlaneGeometry(w, h).rotateY(ry).translate(x + n.x, y, z + n.z), glass));
+    };
+    for (const x of [-1.7, 1.7]) { win(1.1, 1.3, x, 3.7, 4.02, 0); win(1.1, 1.3, x, 3.7, -4.02, Math.PI); }
+    for (const z of [-1.8, 1.8]) { win(1.1, 1.3, 3.52, 3.7, z, Math.PI / 2); win(1.1, 1.3, -3.52, 3.7, z, -Math.PI / 2); win(0.8, 0.8, 3.52, 1.2, z, Math.PI / 2); win(0.8, 0.8, -3.52, 1.2, z, -Math.PI / 2); }
+    P.push(paint(new THREE.PlaneGeometry(1.2, 1.9).translate(0, 0.95, 4.02), woodDark));    // porte
+    const chaletGeo = mergeGeometries(P);
+    const N = Math.round(56 * (isMobile ? 0.7 : 1));
+    const mChalet = new THREE.InstancedMesh(chaletGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), N);
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    let n = 0;
+    for (let tries = 0; tries < 2000 && n < N; tries++) {
+      const z = 520 - rand() * 1560, side = rand() < 0.5 ? -1 : 1, d = 15 + rand() * 75;
+      const x = cx(z) + side * d, h = height(x, z);
+      if (slopeAt(x, z, h) > 0.35) continue;
+      const s = 0.8 + rand() * 0.6;
+      o.position.set(x, h - 0.6, z); o.rotation.set(0, side * -Math.PI / 2 + (rand() - 0.5) * 0.8, 0); o.scale.setScalar(s);
+      o.updateMatrix();
+      mChalet.setMatrixAt(n, o.matrix);
+      mChalet.setColorAt(n, c.setScalar(0.9 + rand() * 0.15));
+      n++;
+    }
+    mChalet.count = n;
+    if (mChalet.instanceColor) mChalet.instanceColor.needsUpdate = true;
+    scene.add(mChalet);
+  }
+  await pause(); L.set(78);
+
+  // Télécabine
+  const cabins = [];
+  let cableUp, cableDown;
+  {
+    const A = new THREE.Vector3(cx(-430) + 22, 0, -430); A.y = height(A.x, A.z);
+    const B = new THREE.Vector3(cx(-660) + 300, 0, -660); B.y = height(B.x, B.z);
+    const dir = new THREE.Vector3(B.x - A.x, 0, B.z - A.z).normalize();
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+    const supports = [];
+    const fr = [0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 1];
+    const steel = new THREE.MeshStandardMaterial({ color: '#7d8694', roughness: 0.5, metalness: 0.5 });
+    for (const s of fr) {
+      const x = A.x + (B.x - A.x) * s, z = A.z + (B.z - A.z) * s, g = height(x, z);
+      const top = g + (s === 0 || s === 1 ? 9 : 17);
+      supports.push(new THREE.Vector3(x, top, z));
+      if (s === 0 || s === 1) {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 9), new THREE.MeshStandardMaterial({ color: '#8a8780', roughness: 0.85 }));
+        st.position.set(x, g + 3, z); st.rotation.y = Math.atan2(dir.x, dir.z); scene.add(st);
+        const rf = new THREE.Mesh(new THREE.BoxGeometry(11, 0.6, 10), new THREE.MeshStandardMaterial({ color: '#dbe5f7' }));
+        rf.position.set(x, g + 6.8, z); rf.rotation.y = st.rotation.y; scene.add(rf);
+        amberPts.push(x, g + 4, z, 3.2);
+      } else {
+        const H = top - g + 2;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.9, H, 0.9), steel); p.position.set(x, g + H / 2 - 1.5, z); scene.add(p);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(5, 0.45, 0.45), steel);
+        arm.position.set(x, top + 0.3, z); arm.rotation.y = Math.atan2(-perp.z, perp.x); scene.add(arm);
+      }
+    }
+    function cable(off) {
+      const pts = [];
+      for (let i = 0; i < supports.length - 1; i++) {
+        const a = supports[i].clone().addScaledVector(perp, off), b = supports[i + 1].clone().addScaledVector(perp, off);
+        const sag = a.distanceTo(b) * 0.025;
+        for (let k = 0; k < 16; k++) {
+          const u = k / 16, p = new THREE.Vector3().lerpVectors(a, b, u);
+          p.y -= sag * 4 * u * (1 - u);
+          p.y = Math.max(p.y, height(p.x, p.z) + 5);
+          pts.push(p);
+        }
+      }
+      pts.push(supports[supports.length - 1].clone().addScaledVector(perp, off));
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#3d4350', transparent: true, opacity: 0.8 })));
+      const Ls = [0]; for (let i = 1; i < pts.length; i++) Ls.push(Ls[i - 1] + pts[i].distanceTo(pts[i - 1]));
+      const tot = Ls[Ls.length - 1];
+      return { tot, at(u, out) { const d = u * tot; let i = 1; while (i < Ls.length - 1 && Ls[i] < d) i++; const k = (d - Ls[i - 1]) / ((Ls[i] - Ls[i - 1]) || 1); return out.lerpVectors(pts[i - 1], pts[i], k); } };
+    }
+    cableUp = cable(1.8); cableDown = cable(-1.8);
+    const bodyM = new THREE.MeshStandardMaterial({ color: '#b51f30', roughness: 0.6 });
+    const winM = new THREE.MeshStandardMaterial({ color: '#2a3546', roughness: 0.2, metalness: 0.4 });
+    const roofM = new THREE.MeshStandardMaterial({ color: '#e7edf8' });
+    const halo = new THREE.SpriteMaterial({ map: glowTex, color: '#ffb35c', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+    const NC = 10;
+    for (let i = 0; i < NC; i++) {
+      const g = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), bodyM); b.position.y = -3.2;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.8, 2.5), winM); w.position.y = -2.9;
+      const r = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 2.6), roofM); r.position.y = -2.0;
+      const hg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2, 4), roofM); hg.position.y = -1;
+      const s = new THREE.Sprite(halo); s.scale.setScalar(9); s.position.y = -3;
+      g.add(b, w, r, hg); g.rotation.y = Math.atan2(dir.x, dir.z);
+      scene.add(g); cabins.push({ g, u: i / NC });
+    }
+  }
+
+  // Halos chauds (fenêtres, lampadaires, gares)
+  {
+    const n = amberPts.length / 4, pos = new Float32Array(n * 3);
+    const sizes = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos.set(amberPts.slice(i * 4, i * 4 + 3), i * 3); sizes[i] = amberPts[i * 4 + 3]; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { map: { value: glowTex }, color: { value: AMBER }, uScale: { value: innerHeight / 2 }, uTime: { value: 0 } },
+      vertexShader: `attribute float aSize; uniform float uScale; uniform float uTime; varying float vF;
+        void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = clamp(aSize*14.0*uScale/-mv.z, 0.0, 220.0);
+          vF = 1.0; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 color; varying float vF;
+        void main(){ float a = texture2D(map, gl_PointCoord).a * vF * 0.8; gl_FragColor = vec4(color*1.6, a);
+          #include <colorspace_fragment>
+        }`
+    });
+    var amberGlow = new THREE.Points(g, m); amberGlow.visible = false; scene.add(amberGlow);
+  }
+
+  // Panneaux néon (après chargement des polices)
+  try { await Promise.race([Promise.all([document.fonts.load('700 64px "Space Grotesk"'), document.fonts.load('500 32px "JetBrains Mono"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  const signs = [];
+  {
+    const steel = new THREE.MeshStandardMaterial({ color: '#5a616d', roughness: 0.6, metalness: 0.4 });
+    // Petits panneaux le long de la route
+    const list = [
+      ['REFUGE', 'ALT. 1 850 M', '#f0a95b', 70, 1],
+      ['CHALET', 'OUVERT', '#f0a95b', -140, -1],
+      ['TÉLÉCABINE', 'DÉPART ↗', '#cfdcf5', -395, 1],
+      ['APPLIS', 'IOS · ANDROID', '#cfdcf5', -560, -1],
+      ['WEB', 'SUR MESURE', '#f0a95b', -720, 1],
+      ['SOMMET', '3 650 M', '#cfdcf5', -930, -1]
+    ];
+    for (const [t, s, col, zz, side] of list) {
+      const xx = cx(zz) + side * 9.5, yy = height(xx, zz);
+      const grp = new THREE.Group(); grp.position.set(xx, yy, zz); grp.rotation.y = -side * 0.55;
+      const sm = signMaterial(t, s, col);
+      const w = 6.4, h = w / sm.aspect;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm.mat); pl.position.y = 4.6 + h / 2; grp.add(pl);
+      for (const px of [-w * 0.32, w * 0.32]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.8, 0.22), steel); p.position.set(px, 2.4, -0.05); grp.add(p); }
+      scene.add(grp); signs.push(pl);
+    }
+  }
+  await pause(); L.set(88);
+
+  // Neige qui tombe
+  const SN = Math.round(900 * Q);
+  const snowMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uScale: { value: innerHeight / 2 } },
+    vertexShader: `attribute float aSpeed; attribute float aSeed; uniform float uTime; uniform vec3 uCam; uniform float uScale; varying float vA;
+      void main(){ vec3 box = vec3(170., 90., 170.);
+        vec3 p = position; p.y -= uTime*aSpeed;
+        p.x += sin(uTime*0.6 + aSeed*6.283)*2.0 + uTime*1.4; p.z += cos(uTime*0.45 + aSeed*6.283)*1.6;
+        vec3 wp = uCam + mod(p - uCam + box*0.5, box) - box*0.5;
+        vec4 mv = viewMatrix*vec4(wp,1.);
+        gl_PointSize = clamp((0.08 + aSeed*0.12)*uScale/-mv.z, 0.0, 14.0);
+        float dist = length(wp - uCam);
+        vA = smoothstep(85., 20., dist) * smoothstep(0.5, 3.0, -mv.z);
+        gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.1, d)*vA*0.85; gl_FragColor = vec4(0.86,0.91,1.0,a); }`
+  });
+  {
+    const pos = new Float32Array(SN * 3), sp = new Float32Array(SN), sd = new Float32Array(SN);
+    for (let i = 0; i < SN; i++) { pos.set([rand() * 170, rand() * 90, rand() * 170], i * 3); sp[i] = 2.5 + rand() * 4; sd[i] = rand(); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSpeed', new THREE.BufferAttribute(sp, 1));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(sd, 1));
+    const snow = new THREE.Points(g, snowMat); snow.frustumCulled = false; scene.add(snow);
+  }
+
+  // Post-traitement (halo lumineux) sur ordinateur
+  let composer = null, bloom = null;
+  if (!isMobile) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.4, 0.97);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+  }
+
+  /* ---------- trajectoire caméra pilotée par le défilement ---------- */
+  const Z0 = 440, Z1 = -900;
+  const camPos = new THREE.Vector3(), camTarget = new THREE.Vector3();
+  const peakTop = new THREE.Vector3(PEAK.x, height(PEAK.x, PEAK.z) * 0.8, PEAK.z);
+  function camState(p) {
+    const z = Z0 + (Z1 - Z0) * p;
+    const climb = smooth(0.72, 1, p) * 170;
+    const x = cx(z) + 1.6;
+    camPos.set(x, height(cx(z), z) + 6.5 + climb, z);
+    const zl = z - 70, tx = cx(zl);
+    camTarget.set(tx, height(tx, zl) + 7.5 + climb * 0.75, zl);
+    camTarget.lerp(peakTop, smooth(0.75, 1, p) * 0.45);
+  }
+
+  let pS = 0, mx = 0, my = 0, mxS = 0, myS = 0;
+    const progress = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max, 0, 1) : 0; };
+  pS = progress();
+
+  function resize() {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    if (composer) composer.setSize(innerWidth, innerHeight);
+    const s = innerHeight / 2 * renderer.getPixelRatio();
+    snowMat.uniforms.uScale.value = s; amberGlow.material.uniforms.uScale.value = s;
+  }
+  addEventListener('resize', resize); resize();
+
+  const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    pS += (progress() - pS) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 3.5));
+    camState(pS);
+    mxS += (mx - mxS) * (1 - Math.exp(-dt * 2)); myS += (my - myS) * (1 - Math.exp(-dt * 2));
+    camera.position.set(camPos.x + mxS * 2.2, camPos.y - myS * 1.0, camPos.z);
+    camera.lookAt(camTarget);
+    sky.position.copy(camera.position); stars.position.copy(camera.position);
+    moon.position.copy(camera.position).addScaledVector(moonDir, 2400);
+
+    const tm = reduceMotion ? 0 : t;
+    snowMat.uniforms.uTime.value = tm; snowMat.uniforms.uCam.value.copy(camera.position);
+    amberGlow.material.uniforms.uTime.value = tm;
+    for (const c of cabins) {
+      const u = (c.u + tm * 0.006) % 1, s = u * 2;
+      if (s < 1) cableUp.at(s, tmp); else cableDown.at(2 - s, tmp);
+      c.g.position.copy(tmp);
+    }
+    composer ? composer.render() : renderer.render(scene, camera);
+  }
+
+  camState(pS); camera.position.copy(camPos); camera.lookAt(camTarget);
+  renderer.compile(scene, camera);
+  L.set(96);
+  frame();
+  renderer.setAnimationLoop(frame);
+  L.done();
+}
+
+build().catch(err => { console.error('[Belldonn] scène 3D indisponible :', err); L.fail(); });
+</script>
+</body>
+</html>

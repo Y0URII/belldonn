@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c58bd"/>
+      <stop offset=".55" stop-color="#5a93df"/>
+      <stop offset="1" stop-color="#c8dbef"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset=".12" stop-color="#fff6e0"/>
+      <stop offset=".3" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c3d0e2"/><stop offset="1" stop-color="#93a6c2"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8496b2"/><stop offset="1" stop-color="#5b6b85"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <circle cx="1120" cy="170" r="150" fill="url(#moon)"/>
+  <path fill="url(#far)" d="M0 620 L120 520 L210 560 L330 430 L420 500 L520 380 L610 470 L720 330 L820 450 L930 400 L1040 480 L1150 360 L1260 470 L1360 420 L1440 470 V900 H0Z"/>
+  <path fill="#f6f9fd" fill-opacity=".95" d="M720 330 L688 375 L706 370 L721 384 L736 368 L756 378Z M520 380 L494 412 L510 408 L522 418 L534 406 L548 412Z M1150 360 L1122 396 L1138 392 L1151 402 L1164 390 L1180 396Z"/>
+  <path fill="url(#mid)" d="M0 700 L140 600 L250 650 L380 520 L470 600 L560 560 L680 640 L800 540 L900 610 L1010 500 L1120 610 L1230 570 L1340 640 L1440 600 V900 H0Z"/>
+  <path fill="#f6f9fd" fill-opacity=".95" d="M380 520 L350 548 L366 545 L380 556 L395 543 L410 549Z M1010 500 L978 530 L995 526 L1010 538 L1024 525 L1043 532Z M800 540 L775 562 L790 560 L801 568 L812 558 L826 562Z"/>
+  <path fill="#eef3fa" d="M0 800 L180 720 L300 760 L460 690 L600 770 L760 710 L900 780 L1080 700 L1240 770 L1440 720 V900 H0Z"/>
+  <g fill="#1d3829">
+    <path d="M200 760 l8 -26 l8 26Z M222 766 l6 -20 l6 20Z M1100 720 l9 -30 l9 30Z M1124 728 l7 -22 l7 22Z M640 772 l7 -22 l7 22Z"/>
+  </g>
+</svg>
