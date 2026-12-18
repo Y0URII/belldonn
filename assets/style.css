@@ -189,3 +189,20 @@ body.is-loaded #loader{opacity:0;visibility:hidden}
 .top nav a[aria-current="page"]{color:var(--ink)}
 .page .kicker,.page h1,.page .lead{text-shadow:0 1px 12px rgba(7,8,13,.35)}
 .page,.legal{min-height:100vh;display:flex;flex-direction:column}.page main,.legal main{flex:1}
+
+/* ---------- orbes de l'écran de chargement ---------- */
+#loader>:not(.orbs){position:relative;z-index:1}
+#loader .orbs{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#loader .orbs i{position:absolute;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
+  filter:blur(26px);opacity:.6;mix-blend-mode:screen;will-change:transform;
+  animation:orb 8s cubic-bezier(.45,0,.55,1) infinite}
+#loader .orbs i:nth-child(1){background:radial-gradient(circle at 35% 35%,#ffd6a6,#f0a95b 45%,rgba(240,169,91,0) 70%)}
+#loader .orbs i:nth-child(2){background:radial-gradient(circle at 35% 35%,#cfe2ff,#5a93df 45%,rgba(90,147,223,0) 70%);animation-duration:10s;animation-direction:reverse;animation-delay:-3s}
+#loader .orbs i:nth-child(3){background:radial-gradient(circle at 35% 35%,#ffffff,#c8dbef 45%,rgba(200,219,239,0) 70%);animation-duration:12s;animation-delay:-6s;opacity:.28}
+#loader .orbs i:nth-child(4){width:120px;height:120px;margin:-60px 0 0 -60px;background:radial-gradient(circle at 35% 35%,#fff1dc,#f0a95b 50%,rgba(240,169,91,0) 72%);animation-duration:6s;animation-direction:reverse;animation-delay:-2s;opacity:.5}
+@keyframes orb{
+  0%{transform:rotate(0deg) translateX(90px) rotate(0deg) scale(1)}
+  50%{transform:rotate(180deg) translateX(50px) rotate(-180deg) scale(1.3)}
+  100%{transform:rotate(360deg) translateX(90px) rotate(-360deg) scale(1)}
+}
+@media (prefers-reduced-motion:reduce){#loader .orbs i{animation:none}}
