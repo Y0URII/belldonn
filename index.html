@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belldonn — Applications mobiles &amp; sites web</title>
-<meta name="description" content="Belldonn conçoit et développe des applications mobiles (iOS, Android) et des sites web sur mesure, depuis les Alpes françaises.">
-<meta name="theme-color" content="#050b1c">
+<meta name="description" content="Belldonn conçoit et développe des applications mobiles (iOS, Android) et des sites web sur mesure.">
+<meta name="theme-color" content="#0a1220">
 <meta property="og:title" content="Belldonn — Applications mobiles & sites web">
-<meta property="og:description" content="Des idées qui prennent de la hauteur. Studio numérique dans les Alpes françaises.">
+<meta property="og:description" content="Des applications et des sites qui prennent de la hauteur.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|jetbrains-mono:400,500&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/font.css">
+<link rel="stylesheet" href="assets/style.css?v=r4">
 <script>document.documentElement.classList.add('js');</script>
 <script type="importmap">
 { "imports": {
@@ -21,13 +20,13 @@
 } }
 </script>
 </head>
-<body>
+<body class="home">
 
 <!-- Écran de chargement -->
 <div id="loader" aria-hidden="true">
   <div class="orbs"><i></i><i></i><i></i><i></i></div>
   <svg class="logo" viewBox="0 0 274 188" aria-hidden="true"><path fill="#fff" d="M60.7 0.0L222.7 0.2L228.7 0.8L236.7 2.8L243.7 5.7L248.7 8.7L253.7 12.9L259.1 19.0L263.2 27.0L264.9 34.0L265.2 39.0L265.0 44.0L263.2 51.0L259.9 58.0L257.1 62.0L252.7 66.9L247.7 71.2L242.7 74.3L233.7 78.3L221.7 81.0L220.5 82.0L232.7 83.8L238.7 85.7L245.7 88.9L255.7 95.7L261.9 102.0L268.0 111.0L271.0 118.0L272.9 125.0L273.6 137.0L272.0 148.0L267.1 160.0L263.1 166.0L255.4 174.0L249.7 178.3L242.7 182.1L233.7 185.3L226.7 186.5L113.7 187.5L0.7 187.5L0.0 187.0L0.9 186.0L12.7 174.7L29.7 159.7L52.7 140.7L79.7 120.8L103.7 104.7L129.7 88.9L157.7 72.9L230.4 34.0L228.7 33.8L212.7 39.2L52.7 87.3L11.7 98.6L11.4 98.0L20.5 79.0Z"/></svg>
-  <div class="name">BELLDONN</div>
+  <div class="name">Belldonn</div>
   <div class="lbl">Prise d'altitude</div>
   <div class="bar"><div class="fill"></div></div>
   <div class="pct">0%</div>
@@ -40,47 +39,51 @@
 <div class="progress" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="#top" aria-label="Belldonn — accueil">
+  <a class="brand" href="#top" rel="home" aria-label="Belldonn, accueil">
     <svg class="logo" viewBox="0 0 274 188" aria-hidden="true"><path fill="#fff" d="M60.7 0.0L222.7 0.2L228.7 0.8L236.7 2.8L243.7 5.7L248.7 8.7L253.7 12.9L259.1 19.0L263.2 27.0L264.9 34.0L265.2 39.0L265.0 44.0L263.2 51.0L259.9 58.0L257.1 62.0L252.7 66.9L247.7 71.2L242.7 74.3L233.7 78.3L221.7 81.0L220.5 82.0L232.7 83.8L238.7 85.7L245.7 88.9L255.7 95.7L261.9 102.0L268.0 111.0L271.0 118.0L272.9 125.0L273.6 137.0L272.0 148.0L267.1 160.0L263.1 166.0L255.4 174.0L249.7 178.3L242.7 182.1L233.7 185.3L226.7 186.5L113.7 187.5L0.7 187.5L0.0 187.0L0.9 186.0L12.7 174.7L29.7 159.7L52.7 140.7L79.7 120.8L103.7 104.7L129.7 88.9L157.7 72.9L230.4 34.0L228.7 33.8L212.7 39.2L52.7 87.3L11.7 98.6L11.4 98.0L20.5 79.0Z"/></svg>
-    <span><b>BELLDONN</b></span>
+    <span>Belldonn</span>
   </a>
-  <nav aria-label="Navigation principale">
-    <a class="keep" href="projets.html">Projets</a>
-  </nav>
+  <a class="ts-button" href="projets.html">Projets</a>
 </header>
 
-<div class="scrollhint" aria-hidden="true">Défiler pour monter ↓</div>
+<!-- Altimètre : suit la montée pendant le défilement -->
+<div class="alti" aria-hidden="true">
+  <i class="mark"></i>
+  <output id="alt">1 050 m</output>
+</div>
+
+<div class="scrollhint" aria-hidden="true">Faites défiler pour monter</div>
 
 <main id="top">
 
-  <!-- 00 — Arrivée -->
-  <section class="panel first" aria-labelledby="t0">
-    <div class="wrap">
-      <p class="kicker reveal">1 050 m · Arrivée</p>
-      <h1 id="t0" class="reveal d1">Des applications et des sites qui prennent de la <span class="hl">hauteur</span></h1>
-      <p class="lead reveal d2">Belldonn conçoit et développe des applications mobiles et des sites web. Des produits clairs, rapides et solides — pensés pour durer, comme un refuge bien construit.</p>
-      <dl class="stats reveal d3">
-        <div><dt>Altitude</dt><dd id="alt">1 050 m</dd></div>
-        <div><dt>Heure locale</dt><dd id="clock">--:--</dd></div>
-        <div><dt>Conditions</dt><dd>Neige fraîche</dd></div>
-      </dl>
-      <div class="btns reveal d3">
-        <a class="btn" href="projets.html">Liste des projets</a>
-        <a class="btn ghost" href="#suite">Voir la suite</a>
-      </div>
+  <!-- Arrivée : la promesse -->
+  <section class="open" aria-labelledby="t0">
+    <h1 id="t0" class="title reveal"><span>Des applications</span> <span>et des sites qui</span> <span>prennent de la hauteur</span></h1>
+    <p class="context reveal d1">Belldonn conçoit et développe des applications mobiles et des sites web. Des produits clairs, rapides et solides, pensés pour durer comme un refuge bien construit.</p>
+    <div class="action reveal d2">
+      <a class="ts-button" href="projets.html">Voir les projets</a>
+      <a class="ts-button quiet" href="#sommet">Monter au sommet</a>
     </div>
   </section>
 
-  <!-- 01 — La suite -->
-  <section class="panel last" id="suite" aria-labelledby="t4">
-    <div class="wrap">
-      <p class="kicker">3 650 m · Sommet</p>
-      <h2 id="t4">Ce n'est qu'un premier sommet</h2>
-      <p class="lead">De nouveaux projets sont déjà en cours d'ascension. Cap sur les prochains sommets, et bien au-delà.</p>
-      <div class="btns">
-        <a class="btn" href="projets.html">Voir les projets en cours</a>
-      </div>
-    </div>
+  <!-- Montée : le projet en cours -->
+  <section class="climb" aria-labelledby="t1">
+    <p class="lede">En cours d'ascension</p>
+    <h2 id="t1" class="name">Plop</h2>
+    <p class="what">Une messagerie où l'on échange par stickers.</p>
+    <dl class="facts">
+      <div><dt>Type</dt><dd>Application mobile</dd></div>
+      <div><dt>Plateformes</dt><dd>iOS et Android</dd></div>
+      <div><dt>État</dt><dd>En développement</dd></div>
+    </dl>
+    <a class="more" href="projets.html">Tous les projets</a>
+  </section>
+
+  <!-- Sommet : la suite -->
+  <section class="summit" id="sommet" aria-labelledby="t2">
+    <h2 id="t2">Ce n'est qu'un premier sommet</h2>
+    <p class="context">De nouveaux projets sont déjà en cours d'ascension. Cap sur les prochains sommets, et bien au-delà.</p>
+    <div class="action"><a class="ts-button" href="projets.html">Voir les projets en cours</a></div>
   </section>
 </main>
 
@@ -135,12 +138,6 @@
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onScroll();
-
-  // Heure locale (Alpes)
-  var clock = document.getElementById('clock');
-  var fmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-  function tick() { clock.textContent = fmt.format(new Date()); }
-  tick(); setInterval(tick, 15000);
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -254,7 +251,7 @@ function signMaterial(title, sub, color, withLogo = false) {
   g.shadowColor = color; g.shadowBlur = 26; g.lineWidth = 7; g.strokeStyle = color; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   if ('letterSpacing' in g) g.letterSpacing = '14px';
-  g.font = `700 ${withLogo ? 104 : sub ? 128 : 136}px "Space Grotesk", system-ui, sans-serif`;
+  g.font = `700 ${withLogo ? 104 : sub ? 128 : 136}px "Familjen Grotesk", system-ui, sans-serif`;
   g.shadowBlur = 34; g.fillStyle = '#f2fdff';
   let cxText = W / 2;
   if (withLogo) {
@@ -268,7 +265,7 @@ function signMaterial(title, sub, color, withLogo = false) {
   g.fillText(title, cxText + 7, sub ? H * 0.42 : H / 2);
   if (sub) {
     if ('letterSpacing' in g) g.letterSpacing = '10px';
-    g.font = `500 40px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `500 40px "Familjen Grotesk", system-ui, sans-serif`;
     g.shadowBlur = 12; g.fillStyle = color;
     g.fillText(sub, W / 2 + 5, H * 0.8);
   }
@@ -774,7 +771,7 @@ async function build() {
   }
 
   // Panneaux néon (après chargement des polices)
-  try { await Promise.race([Promise.all([document.fonts.load('700 64px "Space Grotesk"'), document.fonts.load('500 32px "JetBrains Mono"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  try { await Promise.race([Promise.all([document.fonts.load('700 64px "Familjen Grotesk"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   const signs = [];
   {
     const steel = new THREE.MeshStandardMaterial({ color: '#5a616d', roughness: 0.6, metalness: 0.4 });
