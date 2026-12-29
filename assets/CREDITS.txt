@@ -3,3 +3,4 @@ Barlow, licence SIL OFL 1.1 (OFL.txt).
 Villes : GeoNames (geonames.org), licence CC BY 4.0, données simplifiées.
 Côtes et frontières : Natural Earth, domaine public.
 Relief de Belledonne : Terrain Tiles (Mapzen, Tilezen) sur AWS, données EU-DEM produites avec le soutien financier de l’Union européenne (Copernicus) et SRTM (NASA, USGS).
+Stickers visibles dans les écrans de Plop : OpenMoji 17 (openmoji.org), licence CC BY-SA 4.0.
