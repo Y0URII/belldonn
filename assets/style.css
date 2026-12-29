@@ -121,3 +121,23 @@ html:not(.js) .track,html:not(.js) .track .panel{height:auto;position:relative}
 .todo{border:1px dashed rgba(255,255,255,.6);padding:0 6px}.back{margin-top:56px}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .copy>*{opacity:1;transform:none}}
+
+/* Page d'un projet */
+.app-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px clamp(32px,6vw,110px);align-items:center;padding:clamp(120px,17vh,180px) var(--gap) clamp(56px,9vh,110px)}
+.app-hero h1{font-size:clamp(5rem,15vw,15rem);line-height:.84}
+.crumb{margin-bottom:22px;color:var(--mute)}.crumb a{color:inherit;display:inline-block;padding:8px 0}
+.lead{margin-top:26px;font-size:clamp(20px,2vw,30px)}
+.sheet{margin-top:44px;max-width:620px;border-bottom:1px solid var(--line)}
+.sheet div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:14px 0}
+.sheet dt{color:var(--mute)}.sheet dd{font-weight:600;text-align:right}
+.device{margin:0;padding:9px;border:1px solid rgba(255,255,255,.34);border-radius:42px;background:#0c0c0e}
+.device img{display:block;width:100%;height:auto;border-radius:33px}
+.app-hero .device{width:min(100%,360px);justify-self:center}
+.screens{padding:clamp(56px,10vh,120px) var(--gap) clamp(80px,14vh,150px);border-top:1px solid var(--line)}
+.screens h2{max-width:18ch;font-size:clamp(2.1rem,4.6vw,4.6rem);line-height:1}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,330px));justify-content:space-between;gap:56px clamp(24px,5vw,80px);margin-top:clamp(44px,7vh,80px)}
+.shots figure{margin:0}
+.shots figcaption{margin-top:22px;color:#e4e5ea}.shots strong{display:block;margin-bottom:4px;font-size:22px;color:#fff}
+.screens .note{margin:clamp(48px,8vh,80px) 0 32px;max-width:70ch;color:var(--mute)}.screens .note a{color:inherit}
+.entry h2 a{color:inherit;text-decoration:none}.entry .btn{margin-top:30px}
+@media(max-width:760px){.app-hero{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:minmax(0,340px);justify-content:center}}
