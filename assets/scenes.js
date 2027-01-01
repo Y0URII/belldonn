@@ -312,39 +312,77 @@ function sceneSpark(range, track) {
 
   const g = new THREE.BufferGeometry(), seed = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) seed[i] = R(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('s', new THREE.BufferAttribute(seed, 3));
   [bulb, pen, ship].forEach((c, k) => { g.setAttribute('p' + k, new THREE.BufferAttribute(c.p, 4)); g.setAttribute('n' + k, new THREE.BufferAttribute(c.n, 3)); });
-  const U = { t: { value: 0 }, px: { value: 1 }, on: { value: 0 }, k: { value: 0 }, size: { value: 1 }, off: { value: 0 }, cur: { value: V(99, 0, 0) }, yaw: { value: V() } };
-  const dots = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
-    vertexShader: `attribute vec4 p0, p1, p2; attribute vec3 n0, n1, n2, s; uniform float t, px, on, k, size, off; uniform vec3 cur, yaw; varying vec3 c; varying float a;
-      vec3 swirl(vec3 p){ return vec3(sin(p.y*1.7 + t*.3) + cos(p.z*1.3 - t*.2), sin(p.z*1.5 - t*.25) + cos(p.x*1.6 + t*.2), sin(p.x*1.4 + t*.2) + cos(p.y*1.8 - t*.3)); }
+  const U = { t: { value: 0 }, px: { value: 1 }, on: { value: 0 }, k: { value: 0 }, size: { value: 1 }, off: { value: 0 }, fade: { value: 1 }, dir: { value: 1 }, cur: { value: V(99, 0, 0) }, yaw: { value: V() } };
+  // Trajet d'un point pour un instant donné (on : arrivée, k : 0 ampoule, 1 crayon, 2 lanceur). Les traînées relisent le même trajet un peu plus tôt.
+  const PATH = `attribute vec4 p0, p1, p2; attribute vec3 n0, n1, n2, s; uniform float t, px, on, k, size, off, fade, dir; uniform vec3 cur, yaw; varying vec3 c; varying float a;
       vec3 spin(vec3 v, float r){ float q = cos(r), w = sin(r); return vec3(v.x*q + v.z*w, v.y, v.z*q - v.x*w); }
       float ease(float x){ x = clamp(x, 0., 1.); return x*x*(3. - 2.*x); }
+      vec3 h3(float n){ return fract(sin(vec3(n*12.99 + 1.3, n*78.23 + 4.1, n*37.72 + 2.7))*437.585); }
+      vec3 ball(){ float z = s.z*2. - 1., q = s.x*251.3, r = sqrt(max(1. - z*z, 0.)); return vec3(r*cos(q), r*sin(q), z); }
+      vec3 comet(float u){ float r = mix(8.5, 1., pow(u, .62)), q = u*8.2; float th = floor(s.y*26.)*.2417 + q*1.6 + s.z*.25, w = (.05 + .5*fract(floor(s.y*26.)*.618))*(.55 + .9*(1. - u)) + .25*s.z*s.z*s.z; return vec3(-cos(q)*r, sin(q*1.1 - .25)*r*.34 + .2, sin(q)*r*.3) + vec3(cos(th)*.6, sin(th), cos(th)*.8)*w; }
+      vec3 strand(float u){ float h = floor(s.y*34.); vec3 m = h3(h), o = h3(h + 51.), x = normalize(m - .5), y = normalize(cross(x, vec3(.31, .9, .2))), z = cross(x, y); float q = 6.283*(u*(.75 + .6*o.x) + m.y), r = 1.5 + 2.1*o.y, w = q*13. + step(.5, s.z)*3.1416;
+        return (o - .5)*vec3(3., 1.8, 1.6) + (y*cos(q) + z*sin(q)*.8)*r + x*sin(q*2. + h)*.5 + (y*cos(w) + x*sin(w))*.075 + (s.zxy - .5)*.05; }
+      vec3 place(float K, float On, out vec3 mixer, out float g){
+        vec3 q0 = spin(p0.xyz, yaw.x), q1 = spin(p1.xyz, yaw.y)*.85 - vec3(.6,.35,0.), q2 = p2.xyz;
+        float lift = ease((K - 1.74)*4.), f = fract(q2.y + t*(.55 + .35*s.z)); if(p2.w > 2.5){ q2.y = -1.82 - f*2.9*(.6 + .4*s.x)*lift; q2.xz += n2.xz*f*(1.5 + 9.*f) + (s.xy - .5)*f*f*.7; }
+        q2 = spin(q2, yaw.z); q2.y += lift*.32 - .1; q2 *= .95; q2.y += off;
+        float x0 = clamp(On*1.4 - s.x*.4, 0., 1.), x1 = clamp(K*1.22 - s.x*.22, 0., 1.), x2 = clamp((K - 1.)*1.08 - s.z*.08, 0., 1.), g0, g1, g2; vec3 p;
+        // 1. Une comète entre par la gauche, s'enroule et devient l'ampoule
+        float e = ease((x0 - .52)/.48); p = mix(comet(x0), q0, e); g0 = 1. - e;
+        // 2. L'ampoule se défait en filaments torsadés, qui se resserrent en crayon
+        float w = ease(x1/.42)*(1. - ease((x1 - .56)/.44)); p = mix(mix(p, q1, ease((x1 - .3)/.4)), strand(s.x*.5 + x1*.95), w); g1 = w;
+        // 3. Tout tombe en spirale dans un seul point, qui éclate et laisse le lanceur
+        if(x2 > 0.){ float d = ease(x2/.36), v = clamp((x2 - .44)/.56, 0., 1.), q = d*d*(5. + 3.*s.x), r = 1. - d; vec3 m = vec3(p.x*cos(q) - p.y*sin(q), p.x*sin(q) + p.y*cos(q), p.z)*r + ball()*.05*d*s.y;
+          float far = (1. - pow(1. - min(v*1.55, 1.), 3.))*(.9 + 4.6*s.y*s.y); m += ball()*far*step(.0001, v); m.y -= v*v*1.5*s.y; float z = ease((v - .3 - .16*s.y)/.5); p = mix(m, q2, z); g2 = d*(1. - z); } else g2 = 0.;
+        g = max(max(g0, g1), g2); mixer = vec3(x0, ease((x1 - .35)/.3), ease((x2 - .44)/.3)); return p; }`;
+  const dots = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
+    vertexShader: `${PATH}
       float shade(vec3 n, vec3 e, float w){ float f = dot(n, e); return smoothstep(-.05, .3, f)*w*(.1 + 1.0*pow(max(dot(n, normalize(vec3(-.6,.45,.55))), 0.), 1.6) + .16*max(f, 0.)) + w*.8*pow(1. - min(abs(f), 1.), 4.); }
       void main(){
-        float A = ease(k*1.6 - s.x*.6), B = ease((k - 1.)*1.6 - s.x*.6), O = ease(on*1.6 - s.y*.6), flame = step(2.5, p2.w), lift = ease((k - 1.35)*1.6);
-        vec3 q0 = spin(p0.xyz, yaw.x), q1 = spin(p1.xyz, yaw.y)*.85 - vec3(.6,.35,0.), q2 = p2.xyz; float f = fract(q2.y + t*(.55 + .35*s.z)), plume = 0.;
-        if(flame > .5){ plume = pow(1. - f, 1.7)*lift; q2.y = -1.82 - f*2.9*(.6 + .4*s.x)*lift; q2.xz += n2.xz*f*(1.5 + 9.*f) + (s.xy - .5)*f*f*.7; }
-        q2 = spin(q2, yaw.z); q2.y += lift*.32 - .1; q2 *= .95; q2.y += off;
-        vec3 p = mix(mix(q0, q1, A), q2, B); float go = A*(1. - A)*4. + B*(1. - B)*4.; p += swirl(p*.7 + s*2.)*.5*go;
-        vec3 far = (s - .5)*vec3(15., 9., 10.); far += swirl(far*.5); p = mix(far, p, O); vec4 w = modelMatrix*vec4(p*mix(1., size, O), 1.);
+        vec3 m; float go; vec3 p = place(k, on, m, go); float A = m.y, B = m.z, O = smoothstep(0., .1, m.x), flame = step(2.5, p2.w), lift = ease((k - 1.74)*4.), f = fract(p2.y + t*(.55 + .35*s.z)), plume = flame*pow(1. - f, 1.7)*lift;
+        vec3 far = (s - .5)*vec3(15., 9., 10.); far += sin(far.yzx*1.6 + t*.25)*.4; p = mix(far, p, O); vec4 w = modelMatrix*vec4(p*mix(1., size, O), 1.);
         vec3 d = w.xyz - cur; float near = exp(-dot(d,d)*2.2); w.xyz += normalize(d + 1e-4)*near*.42*(1. - B); vec3 e = normalize(cameraPosition - w.xyz);
         float pulse = .82 + .18*sin(t*2.3), run = exp(-pow((p1.x + 3.6 - fract(t*.16)*6.)*3., 2.));
         float a0 = p0.w > 1.5 ? 1.5*pulse : shade(spin(n0, yaw.x), e, p0.w) + .22*exp(-length(p0.xyz - vec3(0.,.8,0.))*.9)*pulse;
         float a1 = p1.w > .99 && n1.z > .99 ? .62*p1.w*.5 + .9*run : n1.z > .99 ? p1.w*.5 + run*.12 : shade(spin(n1, yaw.y), e, p1.w); float a2 = flame > .5 ? plume*.85 : shade(spin(n2, yaw.z), e, p2.w);
-        a = mix(mix(a0, a1, A), a2, B); a = mix(.14 + .3*s.y*s.y, a + go*.12, O) + near*.4;
-        vec3 cool = vec3(.84,.92,1.08), warm = vec3(1.,.6,.24); float hot = mix(mix(step(1.5, p0.w), 0., A), flame*(1. - f*.8), B); c = mix(cool, warm, hot*O); c = mix(c, vec3(.42,.6,1.1), flame*B*smoothstep(.35, .9, f));
-        vec4 v = viewMatrix*w; gl_PointSize = clamp(px*(.028 + .012*hot + .02*flame*B*f)/-v.z, 1.2, 9.); gl_Position = projectionMatrix*v; }`,
+        a = mix(mix(a0, a1, A), a2, B); a = mix(a, (.2 + .5*s.z*s.z)*mix(.2, 1., ease(on*4. - 3.))*(1. - .72*smoothstep(1.05, 1.3, k)*(1. - smoothstep(1.4, 1.55, k))), go); a = mix(.1 + .25*s.y*s.y, a, O) + near*.4; a *= fade;
+        vec3 cool = vec3(.84,.92,1.08), warm = vec3(1.,.6,.24); float hot = mix(mix(step(1.5, p0.w), 0., A), flame*(1. - f*.8), B)*(1. - go); c = mix(cool, warm, hot*O); c = mix(c, vec3(.42,.6,1.1), flame*B*smoothstep(.35, .9, f)*(1. - go));
+        vec4 v = viewMatrix*w; gl_PointSize = clamp(px*(.028 + .012*hot + .02*flame*B*f*(1. - go))/-v.z, 1.2, 9.); gl_Position = projectionMatrix*v; }`,
     fragmentShader: `varying vec3 c; varying float a; void main(){ float d = 1. - smoothstep(.22, .5, length(gl_PointCoord - .5)); gl_FragColor = vec4(c, d*clamp(a, 0., 1.)); ${OUT} }` })); dots.frustumCulled = false;
+  // Les traînées : un fil de lumière derrière une partie des points, visible seulement quand ils voyagent
+  const NT = isMobile ? 3200 : 9000, SEG = isMobile ? 7 : 10, tg = new THREE.InstancedBufferGeometry(), lag = [], skip = N / NT; for (let i = 0; i < SEG; i++) lag.push(i / SEG, 0, 0, (i + 1) / SEG, 0, 0);
+  tg.setAttribute('position', new THREE.Float32BufferAttribute(lag, 3)); tg.instanceCount = NT;
+  for (const key of ['p0', 'p1', 'p2', 'n0', 'n1', 'n2', 's']) { const src = g.attributes[key], z = src.itemSize, out = new Float32Array(NT * z); for (let i = 0; i < NT; i++) { const j = Math.floor(i * skip) * z; for (let m = 0; m < z; m++) out[i * z + m] = src.array[j + m]; } tg.setAttribute(key, new THREE.InstancedBufferAttribute(out, z)); }
+  const trails = new THREE.LineSegments(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
+    vertexShader: `${PATH} void main(){ float l = position.x*(.035 + .05*s.z)*dir; vec3 m; float g, h; vec3 p = place(k, on, m, h); float live = smoothstep(.03, .14, m.x), K = k - (on < 1. ? 0. : l), On = on < 1. ? clamp(on - l, .0, 1.) : 1.; p = place(K, On, m, g); p.y -= off*position.x*.3*step(1.9, k);
+        vec4 w = modelMatrix*vec4(p*size, 1.); a = max(h*live, min(off*.5, .7))*pow(1. - position.x, 1.5)*(.16 + .5*s.z*s.z)*mix(.3, 1., step(1., on))*(1. - .6*smoothstep(1.1, 1.3, k)*(1. - smoothstep(1.4, 1.5, k)))*fade*${isMobile ? '1.3' : '1.'}; c = mix(vec3(.72,.84,1.1), vec3(1.), s.y); gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `varying vec3 c; varying float a; void main(){ gl_FragColor = vec4(c, clamp(a, 0., 1.)); ${OUT} }` })); trails.frustumCulled = false;
+  const NL = isMobile ? 26 : 64, pick = (geo, inst, rep) => { for (const key of ['p0', 'p1', 'p2', 'n0', 'n1', 'n2', 's']) { const src = g.attributes[key], z = src.itemSize, out = new Float32Array(NL * rep * z); for (let i = 0; i < NL * rep; i++) { const j = Math.floor(((i / rep | 0) * 0.618034 % 1) * N * 0.96) * z; for (let m = 0; m < z; m++) out[i * z + m] = src.array[j + m]; } geo.setAttribute(key, new THREE.BufferAttribute(out, z)); } return geo; };
+  const ends = (rep, vals) => { const q = new Float32Array(NL * rep * 3); for (let i = 0; i < NL * rep; i++) q.set([vals[i % rep], (i / rep | 0), 0], i * 3); const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(q, 3)); return pick(b, 0, rep); };
+  const names = canvasTexture(1024, 1024, c => { c.fillStyle = '#fff'; c.font = '500 34px ui-monospace, Consolas, Menlo, monospace'; c.textBaseline = 'middle'; for (let i = 0; i < 16; i++) c.fillText(`${['comete', 'trait', 'eclat', 'point'][i % 4]}(${(i * 37 + 11) % 97})`, (i % 4) * 256 + 4, (i >> 2) * 256 + 128); });
+  U.hub = { value: new THREE.Vector2(0, 0) }; U.link = { value: 0 }; U.vw = { value: 1200 }; U.names = { value: names };
+  const LINK = `${PATH} uniform vec2 hub; uniform float link, vw; varying vec2 cell;
+      void main(){ vec3 m; float h; vec3 p = place(k, on, m, h); float id = position.y, w = pow(max(sin(t*.55 + id*2.399), 0.), 3.), show = mix(step(.86, fract(id*.618))*.75, w, .75); vec4 v = projectionMatrix*viewMatrix*modelMatrix*vec4(p*size, 1.);
+        a = link*fade*smoothstep(.15, .4, m.x)*show*(1. - smoothstep(.2, 2., off))*(.55 + .45*h)*(1. - .8*smoothstep(1.2, 1.36, k)*(1. - smoothstep(1.42, 1.5, k))); c = vec3(.9,.95,1.05); cell = vec2(mod(id, 4.), floor(mod(id, 16.)/4.));`;
+  const wire = (geo, kind, tail, frag) => { const m = new THREE[kind](geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: LINK + tail, fragmentShader: `uniform sampler2D names; varying vec3 c; varying vec2 cell; varying float a; void main(){ ${frag} ${OUT} }` })); m.frustumCulled = false; m.renderOrder = 4; return m; };
+  const wires = wire(ends(2, [0, 1]), 'LineSegments', ` a *= .34; gl_Position = position.x > .5 ? vec4(hub, 0., 1.) : v; }`, `gl_FragColor = vec4(c, a);`);
+  const marks = wire(ends(1, [0]), 'Points', ` gl_PointSize = px*${isMobile ? '.062' : '.085'}; v.x += .43*gl_PointSize*2./vw*v.w; gl_Position = v; }`, // un petit carré, et le nom de l'appel à sa droite
+    `vec2 q = gl_PointCoord - .5; float e = max(abs(q.x + .43), abs(q.y)), box = step(e, .05)*step(.034, e); vec2 uv = (cell + vec2(clamp(q.x + .35, 0., 1.)*1.17, .5 + clamp(q.y, -.2, .2)*1.17))/4.; float name = q.x > -.35 ? texture2D(names, vec2(uv.x, 1. - uv.y)).a : 0.; gl_FragColor = vec4(c, a*max(box, name*.85));`);
   const solid = new THREE.Group(), hide = new THREE.MeshBasicMaterial({ colorWrite: false }), tube = (r, h, x, y, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), hide); m.position.set(x, y, z); m.renderOrder = -2; solid.add(m); }; // masque l'arrière du lanceur
   tube(0.32, 3.4, 0, 0.2, 0); for (let b = 0; b < 4; b++) { const a = b * Math.PI / 2 + 0.6; tube(0.16, 1.6, Math.cos(a) * 0.59, -0.8, Math.sin(a) * 0.59); } scene.add(solid);
-  const halo = glow(1, 0xffb060, 2.6); halo.renderOrder = -1; scene.add(halo, dots); const ray = V();
-  return { scene, camera, update({ t, q, px, py, tall, unit, over }) {
-    const b = track.getBoundingClientRect(), pin = Math.max(b.height - innerHeight, 1), all = clamp(-b.top / pin), go = clamp(all / 0.76), off = Math.pow(clamp((all - 0.7) / 0.12), 2) * 9, k = smooth(0.24, 0.42, go) + smooth(0.6, 0.78, go);
-    U.t.value = t; U.px.value = unit; U.k.value = k; U.off.value = off; U.on.value = smooth(0.12, 0.5, clamp((innerHeight - b.top) / (2 * innerHeight), 0, 0.5)); U.size.value = tall ? 0.72 : 1;
+  const halo = glow(1, 0xffb060, 2.6); halo.renderOrder = -1; const flash = glow(1, 0xdfeaff, 3.2); scene.add(halo, flash, trails, dots, wires, marks); const ray = V(); let kk = 0, arrive = 0, seen = -9e9;
+  return { scene, camera, N, clouds: [bulb, pen, ship], U, state: () => ({ k: kk, arrive, goal: kk }), update({ t, dt, q, px, py, tall, unit, over }) {
+    const b = track.getBoundingClientRect(), pin = Math.max(b.height - innerHeight, 1), all = clamp(-b.top / pin), go = clamp(all / 0.76), goal = all < 0.25 ? 0 : all < 0.52 ? 1 : 2, here = b.top < innerHeight * 0.55 ? 1 : 0, now = performance.now();
+    // Le défilement choisit la forme ; la transition, elle, se joue seule et jusqu'au bout
+    if (still || now - seen > 500) { kk = goal; arrive = still || b.top < -innerHeight * 0.3 ? 1 : 0; } seen = now;
+    const gap = goal - kk, rush = Math.max(1, Math.abs(gap)) * (all > 0.69 ? 2.2 : 1), step = dt / 2.9 * rush; if (arrive >= 1 || gap < 0) kk = Math.abs(gap) <= step ? goal : kk + Math.sign(gap) * step; arrive = clamp(arrive + (here ? 1 : -1) * dt / (goal > 0 ? 1.2 : 2.6));
+    const k = kk, off = Math.pow(clamp((all - 0.7) / 0.12), 2) * 9 * smooth(1.8, 2, k); U.dir.value = gap < 0 || !here ? -1 : 1; U.fade.value = 1 - smooth(0.795, 0.82, all);
+    U.t.value = t; U.px.value = unit; U.k.value = k; U.off.value = off; U.on.value = arrive; U.size.value = tall ? 0.72 : 1;
     U.yaw.value.set(t * 0.12 + px * 0.5, Math.sin(t * 0.25) * 0.1 + px * 0.25, t * 0.16 + px * 0.5); camera.position.set(px * 0.4, py * 0.35, tall ? 14.5 : 11.2); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
-    const lit = U.on.value * (1 - smooth(0, 0.5, k)), fire = smooth(1.5, 1.95, k); halo.quaternion.copy(camera.quaternion); halo.material.uniforms.a.value = Math.max(lit * (0.26 + 0.05 * Math.sin(t * 2.3)), fire * 0.3); halo.position.set(0, (fire > 0 ? off - 1.9 : 0.8) * U.size.value, 0); halo.scale.setScalar((fire > 0 ? 3 : 5.4) * U.size.value);
-    solid.visible = k > 1.9; const rise = smooth(0, 1, (k - 1.35) * 1.6); solid.rotation.y = U.yaw.value.z; solid.scale.setScalar(0.95 * U.size.value); solid.position.y = ((rise * 0.32 - 0.1) * 0.95 + off) * U.size.value;
+    const lit = smooth(0.7, 1, arrive) * (1 - smooth(0, 0.3, k)), fire = smooth(1.82, 2, k) * U.fade.value, boom = smooth(1.2, 1.4, k) * (1 - smooth(1.43, 1.75, k)); flash.quaternion.copy(camera.quaternion); flash.material.uniforms.a.value = boom * 0.9; flash.scale.setScalar((1.2 + 7 * smooth(1.4, 1.52, k)) * U.size.value); halo.quaternion.copy(camera.quaternion); halo.material.uniforms.a.value = Math.max(lit * (0.26 + 0.05 * Math.sin(t * 2.3)), fire * 0.3); halo.position.set(0, (fire > 0 ? off - 1.9 : 0.8) * U.size.value, 0); halo.scale.setScalar((fire > 0 ? 3 : 5.4) * U.size.value);
+    solid.visible = k > 1.97; const rise = smooth(0, 1, (k - 1.74) * 4); solid.rotation.y = U.yaw.value.z; solid.scale.setScalar(0.95 * U.size.value); solid.position.y = ((rise * 0.32 - 0.1) * 0.95 + off) * U.size.value;
     ray.set(over.x, over.y, 0.5).unproject(camera).sub(camera.position).normalize(); U.cur.value.copy(camera.position).addScaledVector(ray, (camera.position.z - 0.8) / -ray.z); if (!over.on) U.cur.value.set(99, 0, 0);
-  }, shift: tall => tall ? [0, 0.14] : [0.17, 0.02] };
+  }, shift: tall => tall ? [0, 0.1] : [0.17, 0.02] };
 }
 
 /* ==========================================================  Qui ne tente rien n'a rien
@@ -374,22 +412,67 @@ function sceneTry() {
   const S = isMobile ? 260 : 600, sp = [], ss = []; for (let i = 0; i < S; i++) { sp.push((R() - 0.5) * 70, 1 + R() * 24, -26 - R() * 8); ss.push(R()); } const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('s', new THREE.Float32BufferAttribute(ss, 1));
   const stars = new THREE.Points(sg, mat(`attribute float s; varying vec3 c; varying float a; void main(){ vec4 m = modelViewMatrix*vec4(position, 1.); a = k*(.12 + .75*s*s*s)*(.75 + .25*sin(t*(1. + s*2.) + s*90.)); c = vec3(.85,.92,1.1); gl_PointSize = clamp(px*(.05 + .13*s*s*s*s)/-m.z, 1.2, 9.); gl_Position = projectionMatrix*m; }`));
   [ground, trails, stars].forEach(m => { m.frustumCulled = false; }); const spark = glow(1, 0xffc27a, 2.2), core = glow(1, 0xffffff, 3); scene.add(ground, trails, stars, spark, core); const ray = V(); let t0 = 0;
-  return { scene, camera, update({ t, q, px, py, tall, unit, over }) {
+  const WU = { head: { value: V() }, hub: { value: new THREE.Vector2() }, a: { value: 0 } }, wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0], 3));
+  const wire = new THREE.LineSegments(wg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: WU, vertexShader: `uniform vec3 head; uniform vec2 hub; void main(){ gl_Position = position.x > .5 ? vec4(hub, 0., 1.) : projectionMatrix*viewMatrix*vec4(head, 1.); }`, fragmentShader: `uniform float a; void main(){ gl_FragColor = vec4(vec3(.9,.95,1.05), a); ${OUT} }` })); wire.frustumCulled = false; scene.add(wire);
+  const info = { i: 0, u: 0 };
+  return { scene, camera, WU, info, update({ t, q, px, py, tall, unit, over }) {
     if (q < 0.12 || q > 0.94) t0 = t; const now = still ? 0.93 : (Math.max(t - t0 - 0.6, 0) / DUR) % 1; U.t.value = t; U.px.value = unit; U.now.value = now; U.k.value = smooth(0.08, 0.4, q); // mouvement réduit : tous les essais sont déjà tracés
     tries.forEach((w, i) => { const age = (now - w.at - 0.09 - i * 0.004) * DUR; hits[i].set(start.x + w.x, w.z, age > 0 ? age : -9); });
     camera.fov = tall ? 50 : 34; camera.position.set((q - 0.5) * 3 + px * 0.7 - (tall ? 0.2 : 0), 2.5 + (q - 0.5) * 1.6 + py * 0.5, tall ? 22 : 13.5); camera.lookAt(tall ? -0.2 : 0, 2, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     let i = M, u = (now - (M + 0.4) / (M + 3.4)) / 0.17; for (let j = 0; j < M; j++) { const v = (now - tries[j].at) / (0.09 + j * 0.004); if (v >= 0 && v < 1) { i = j; u = v; } }
     const live = u >= 0 && (i === M || u < 1), f = i === M ? 1 : 0.42; at(i, clamp(u), P); const end = i === M ? 1 + 0.12 * Math.sin(t * 3) : 1; [spark, core].forEach((g, z) => { g.position.copy(P); g.quaternion.copy(camera.quaternion); g.scale.setScalar((z ? 0.55 : 2.3) * f * end); g.material.uniforms.a.value = live ? U.k.value * (z ? 1 : 0.5) * (1 - smooth(0.965, 1, now)) : 0; });
+    WU.head.value.copy(P); WU.a.value = live ? U.k.value * 0.5 * (1 - smooth(0.9, 0.96, now)) : 0; info.i = i; info.u = clamp(u);
     U.cur.value.set(99, 0, 0); if (over.on) { ray.set(over.x, over.y, 0.5).unproject(camera).sub(camera.position).normalize(); if (ray.y < -0.02) U.cur.value.copy(camera.position).addScaledVector(ray, -camera.position.y / ray.y); }
   }, shift: tall => tall ? [0, 0.14] : [0.13, 0.17] };
 }
 
+/* ==========================================================  Le code qui défile
+   Une ligne = [retrait, texte]. « # » devient un nombre qui change, « ! » en tête marque un appel relié aux particules.  */
+const CODE = [
+  [[0, 'def idee(u, t):'], [1, 'r = mix(8.5, 1.0, u ** 0.62)'], [1, '!q[@] = comete(u, $, $)'], [1, '!q[@] = comete(v, $, $)'], [1, 'p += spirale(r, #)'], [0, 'for i, p in enumerate(points):'], [1, 'p = mix(p, verre[i], #)'], [1, 'if p.y < -1.12:'], [2, '!culot(q[@], #)'], [0, 'z += eclaire(filament, #)'], [0, 'if lumiere > k2:'], [1, 'garde(idee)'], [0, 'x, y = montre(ampoule, #)']],
+  [[0, 'for h in range(34):'], [1, '!q[@] = filament(h, $, $)'], [1, '!q[@] = filament(h, $, $)'], [1, 'w = tresse(u * 13.0, #)'], [0, 'def trait(a, k5):'], [1, 'y = relief(belledonne, a)'], [1, 'return y * #'], [0, 'for x in papier[::8]:'], [1, '!trace(q[@], $, $)'], [1, 'mine -= 0.001'], [0, 'p = resserre(p, crayon, #)'], [0, 'if forme < k4:'], [1, 'recommence(trait)']],
+  [[0, 'def eclat(q, k5):'], [1, 'd = vitesse(t / 0.36)'], [1, 'p = spirale(p, #)'], [1, 'if rayon < 0.05:'], [2, '!eclate(q[@], $, $)'], [2, '!eclate(q[@], $, $)'], [0, 'p.y -= gravite * #'], [0, 'for b in propulseurs:'], [1, '!assemble(q[@], b, $)'], [1, 'b.poussee = #'], [0, 'if pret(lanceur):'], [1, '!allume(moteurs, #)'], [1, 'decolle()']],
+  [[0, 'for n in range(11):'], [1, 'h = 0.7 + n * 0.2'], [1, '!essai = lance(q[@], #)'], [1, 'if essai.retombe:'], [2, 'apprends(essai)'], [2, 'continue'], [0, 'while True:'], [1, '!lance(perfectionne(essai), #)'], [1, 'distance += #'], [0, 'if distance < k7:'], [1, 'recommence()'], [0, 'else:'], [1, 'vise(plus_loin)']]
+];
+const CALLS = ['comete', 'trait', 'eclat', 'essai'];
+function codePanel(panel, clouds) {
+  const el = document.createElement('canvas'); el.className = 'code'; el.setAttribute('aria-hidden', 'true'); panel.prepend(el); const c = el.getContext('2d'), steps = panel.querySelector('.steps'), R = rng(90), FONT = 'ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace';
+  let W = 0, H = 0, tall = false, fs = 13, lh = 20, cw = 8, n = 0, rows = [], list = [], next = 0, at = 0, part = -1, num = 1207, drawn = -1, roll = 0, gone = 0; const hub = { x: 0, y: 0 }, size = { w: 0, h: 0 };
+  const int = (a, b) => a + Math.floor(R() * (b - a)), fill = s => s.replace(/@/g, () => int(10, 99)).replace(/\$/g, () => int(100, 990));
+  const push = () => { const src = CODE[part]; if (at % src.length === 0 || R() < 0.12) num = int(200, 4900); let [d, txt] = src[at++ % src.length]; const call = txt[0] === '!'; if (call) txt = txt.slice(1); rows.push({ d, txt: fill(txt), call, num: num++, t, v: int(1, 9) + R(), f: 0.6 + R() * 2 }); list.push([`${CALLS[part]}(${String(int(0, 99)).padStart(2, '0')})`, t]); if (rows.length > n + 2) rows.shift(); };
+  function fit(w, h, tl) { size.w = w; size.h = h; tall = tl; const top = tall ? 70 : 92, left = Math.max(20, Math.min(88, w * 0.046)), room = tall ? h * 0.15 : Math.max(steps.offsetTop - top - 34, 120); fs = tall ? 10.5 : w > 1500 ? 15 : 13; lh = Math.round(fs * 1.52); n = Math.max(4, Math.min(tall ? 6 : 22, Math.floor(room / lh) - 2)); W = Math.round(tall ? Math.min(w - left * 2, 560) : Math.min(w * 0.47, fs * 47)); H = (n + 2) * lh;
+    const dpr = Math.min(devicePixelRatio, 2); el.width = W * dpr; el.height = H * dpr; el.style.cssText = `left:${left}px;top:${top}px;width:${W}px;height:${H}px`; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.textBaseline = 'middle'; c.font = `500 ${fs}px ${FONT}`; cw = c.measureText('0').width; hub.x = left + W; hub.y = top + (tall ? H : H * 0.62); hub.bx = W; hub.by = hub.y - top; rows = rows.slice(-n); drawn = -1; }
+  let t = 0;
+  return { hub, size, draw(time, w, h, tl, { k, arrive, step, busy, head }) {
+    if (w !== size.w || h !== size.h || tl !== tall) fit(w, h, tl); t = time; el.style.opacity = smooth(0.1, 0.5, arrive);
+    if (step !== part) { part = step; at = 0; next = Math.min(next, t); }
+    if (still) { if (drawn === step) return; rows = []; at = 0; while (rows.length < n) { push(); rows[rows.length - 1].t = -9; } drawn = step; }
+    else { if (!rows.length) { while (rows.length < n - 2) { push(); rows[rows.length - 1].t = t - 9; } next = t; } if (t >= next) { push(); roll += rows.length > n ? 1 : 0; next = t + (busy ? 0.13 : 0.5) * (0.6 + R() * 0.8); } if (t - drawn < 0.03 && t >= drawn) return; roll *= Math.exp(-(t - drawn) * 14); if (!(roll > 0.001 && roll < 3)) roll = 0; drawn = t; }
+    c.clearRect(0, 0, W, H); const ink = a => `rgba(255,255,255,${a})`, x0 = cw * 5.4, bar = tall ? W : W - cw * 15.5, say = (s, x, y, a) => { c.fillStyle = ink(a); c.fillText(s, x, y); };
+    // En-tête : les vraies valeurs de l'animation
+    const fmt = v => v.toFixed(2).padStart(5, '0'); let hx = 0; for (const [a, b] of [['temps', fmt(t % 100)], ['forme', fmt(part === 3 ? 3 : k)], ...(tall ? [] : [['points', String(clouds[0].i)]]), ['essai', String(part === 3 ? head.i + 1 : 0).padStart(2, '0')]]) { say(a, hx, lh * 0.5, 0.5); say(b, hx + cw * (a.length + 1), lh * 0.5, 0.95); hx += cw * (a.length + b.length + (tall ? 3 : 4)); }
+    c.save(); c.beginPath(); c.rect(0, lh * 1.25, W, H - lh * 1.25); c.clip(); const view = rows.slice(-n - 1), y0 = lh * 2 + (n - view.length + roll) * lh - (view.length > n ? 0 : 0); let links = 0;
+    view.forEach((q, i) => { const y = y0 + i * lh, age = t - q.t, edge = clamp((y - lh * 1.2) / (lh * 2)), x = x0 + q.d * cw * 2.6, full = q.txt.replace('#', (q.v + Math.sin(t * q.f) * 0.9 + 1).toFixed(2)), shown = still ? full.length : Math.floor(age * 75), s = full.slice(0, shown), hot = q.call ? Math.exp(-Math.max(age - 0.4, 0) * 0.9) : 0;
+      if (y < lh) return; say(String(q.num).padStart(4), 0, y, 0.42 * edge); for (let d = 0; d < q.d; d++) { c.fillStyle = ink(0.2 * edge); c.fillRect(Math.round(x0 + d * cw * 2.6) + 1, y - lh / 2, 1, lh); }
+      if (hot > 0.25) { c.fillStyle = ink(hot * edge * 0.95); c.fillRect(x - 4, y - lh * 0.42, s.length * cw + 8, lh * 0.84); c.fillStyle = `rgba(0,0,0,${edge})`; c.fillText(s, x, y); } else say(s, x, y, (q.d ? 0.8 : 1) * edge);
+      const p = q.txt.indexOf('#'); if (p >= 0 && shown > p + 4 && hot <= 0.25) { const num = full.slice(p, p + 4 + (full[p + 4] >= '0' && full[p + 4] <= '9' ? 1 : 0)); c.fillStyle = ink(0.68 * edge); c.fillRect(x + p * cw - 2, y - lh * 0.4, num.length * cw + 2, lh * 0.8); c.fillStyle = '#000'; c.fillText(num, x + p * cw, y); }
+      if (shown < full.length) { c.fillStyle = ink(edge); c.fillRect(x + s.length * cw + 1, y - lh * 0.38, cw * 0.8, lh * 0.76); }
+      if (q.call && shown >= full.length && hot > 0.12) { const bx = bar - 6 - (links++ % 3) * 5, sx = x + full.length * cw + 10; c.strokeStyle = ink(0.75 * hot * edge + 0.1); c.lineWidth = 1; c.beginPath(); if (sx < bx) { c.moveTo(sx, y); c.lineTo(bx, y); } c.lineTo(bx, hub.by); c.lineTo(hub.bx, hub.by); c.stroke(); } });
+    // Les points suivis : leurs vraies coordonnées dans la forme en cours
+    if (!tall) { c.font = `500 ${fs * 0.8}px ${FONT}`; const sh = lh * 0.8, m = Math.floor((H - lh * 1.5) / sh), cloud = clouds[Math.min(part, 2)].p; if (list.length > m) list = list.slice(-m); list.forEach(([name], i) => { const y = lh * 1.9 + i * sh, j = (i * 7919 + (t * 3 | 0) * 131) % (cloud.length / 4) * 4; if (Math.abs(y - hub.by) < sh * 0.6) return; const o = (0.25 + 0.5 * i / m) * (part === 3 ? 0.4 : 1); say(name, bar + cw * 0.9, y, o); say(`${String(Math.abs(cloud[j] * 100 | 0)).padStart(3, '0')} ${String(Math.abs(cloud[j + 1] * 100 | 0)).padStart(3, '0')}`, bar + cw * 9.3, y, o * 1.25); }); c.font = `500 ${fs}px ${FONT}`; }
+    c.restore();
+  } };
+}
+
 /* La fusée quitte l'image, puis viennent les essais : deux scènes dans un même panneau fixe */
 function sceneIdeas(range, track) {
-  const first = sceneSpark(range, track), then = sceneTry();
+  const first = sceneSpark(range, track), then = sceneTry(), panel = track.querySelector('.panel'), code = codePanel(panel, first.clouds);
   return { scene: first.scene, camera: first.camera, shift: first.shift, update(o) {
     const b = track.getBoundingClientRect(), go = clamp(-b.top / Math.max(b.height - innerHeight, 1)), last = go > 0.82, s = last ? then : first;
     s.camera.aspect = this.camera.aspect; this.scene = s.scene; this.camera = s.camera; this.shift = s.shift; then.update({ ...o, q: mix(0.08, 0.5, clamp((go - 0.82) / 0.08)) }); if (!last) first.update(o);
+    const { k, arrive } = first.state(), step = go < 0.25 ? 0 : go < 0.52 ? 1 : go < 0.78 ? 2 : 3, w = panel.clientWidth, h = panel.clientHeight;
+    code.draw(o.t, w, h, o.tall, { k, arrive: last ? 1 : arrive, step, busy: (k % 1 > 0.02 && k % 1 < 0.98) || arrive < 1, head: then.info });
+    first.U.hub.value.set(code.hub.x / w * 2 - 1, 1 - code.hub.y / h * 2); first.U.link.value = 1; first.U.vw.value = o.unit * 2 * Math.tan(first.camera.fov * RAD / 2) * w / h; then.WU.hub.value.copy(first.U.hub.value);
   } };
 }
 
